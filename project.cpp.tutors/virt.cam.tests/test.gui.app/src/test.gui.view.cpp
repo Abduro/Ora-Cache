@@ -196,6 +196,8 @@ err_code CView::OnCreate (void) {
 		}
 #endif
 		this->Shortcut() << IDR_VIEW_CTX_MENU;
+		if (this->Shortcut().Is_valid())
+			this->m_error << this->MruList().ApplyTo(this->Shortcut());
 	}
 
 	return this->Error();

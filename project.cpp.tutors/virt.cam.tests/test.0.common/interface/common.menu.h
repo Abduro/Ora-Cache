@@ -16,6 +16,8 @@ namespace test { namespace gui { namespace menus { using namespace ::test::draw:
 		err_code Destroy (void);          // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-destroymenu ;
 		TError&  Error (void) const;
 
+		HMENU const Get_handle (void) const;
+
 		bool Is_valid (void) const;       // checks the validity of the menu handle;
 		err_code Load (uint16_t _res_id); // loads a menu from resource of the executable by given resource identifier;
 
@@ -24,11 +26,14 @@ namespace test { namespace gui { namespace menus { using namespace ::test::draw:
 
 		CShortcut& operator << (uint16_t _res_id);
 
+		operator HMENU const (void) const;
+
 	private:
 		CShortcut& operator = (const CShortcut&) = delete; CShortcut& operator = (CShortcut&&) = delete;
 		CError   m_error;
-		HMENU    m_h_menu;
-		uint16_t m_res_id;  // this is resource identifier by which this menu is loaded;
+		HMENU    m_h_menu;   // this is the handle of menu bar, not a shortcut menu itself;
+		HMENU    m_shortcut; // this is the actual shortcut menu handle, it is used for manipulating the 'Recent' submenu items;
+		uint16_t m_res_id;   // this is resource identifier by which this menu is loaded;
 	};
 
 }}}

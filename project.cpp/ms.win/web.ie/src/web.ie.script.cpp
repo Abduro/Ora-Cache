@@ -8,8 +8,37 @@
 
 using namespace ::ex_ui::web::IE;
 using namespace ::ex_ui::web::IE::core;
+using namespace ::ex_ui::web::IE::JavaScript;
+
+static _pc_sz p_err_fun_name_not_set = _T("Function name is not set");
+static _pc_sz p_err_brw_ptr_invalid = _T("Input pointer to web-browser object is invalid");
+static _pc_sz p_err_script_not_set = _T("Script object is not set");
+
+using CJsBase = ::ex_ui::web::IE::JavaScript::CBase;
 
 namespace ex_ui { namespace web { namespace IE { namespace _impl {
+
+	struct CExcepInfo : public EXCEPINFO
+	{
+		CExcepInfo (void) noexcept {
+			::ZeroMemory(static_cast<EXCEPINFO*>(this), sizeof(EXCEPINFO));
+		}
+
+		~CExcepInfo (void) noexcept {
+			Clear();
+		}
+
+		void Clear() noexcept {
+			if (bstrSource)      { ::SysFreeString(bstrSource);      bstrSource = nullptr; }
+			if (bstrDescription) { ::SysFreeString(bstrDescription); bstrDescription = nullptr; }
+			if (bstrHelpFile)    { ::SysFreeString(bstrHelpFile);    bstrHelpFile = nullptr; }
+			::ZeroMemory(static_cast<EXCEPINFO*>(this), sizeof(EXCEPINFO));
+		}
+
+		CExcepInfo(const CExcepInfo&) = delete;
+		CExcepInfo& operator=(const CExcepInfo&) = delete;
+	};
+
 
 	class CScript_helper {
 	public:
@@ -75,6 +104,206 @@ namespace ex_ui { namespace web { namespace IE { namespace _impl {
 
 }}}} using namespace _impl;
 
+#pragma region cls::CBase{}
+
+CJsBase::CBase (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
+CJsBase::CBase (const CJsBase& _src) : CBase() { *this = _src; }
+CJsBase::CBase (CJsBase&& _victim) : CBase() { *this = _victim; }
+
+TError&  CJsBase::Error (void) const { return this->m_error; }
+
+bool CJsBase::Is_valid (void) const {
+	return false == this->m_name.IsEmpty();
+}
+
+_pc_sz   CJsBase::Name (void) const { return (_pc_sz) this->m_name; }
+err_code CJsBase::Name (_pc_sz _p_name) {
+	this->m_error <<__METHOD__<<__s_ok;
+	CString cs_name(_p_name);
+	cs_name.Trim();
+	if (cs_name.IsEmpty())
+		return this->m_error <<__e_inv_arg = _T("Input name is empty");
+
+	this->m_name = cs_name;
+
+	return this->Error();
+}
+
+CJsBase& CJsBase::operator = (const CJsBase& _src) { *this <<_src.Name(); return *this; }
+CJsBase& CJsBase::operator = (CJsBase&& _victim) { *this = (const CJsBase&)_victim; return *this; }
+
+#pragma endregion
+#pragma region cls::CFunction{}
+
+CFunction::CFunction (TScriptPtr _p_script, _pc_sz _p_name) : m_script(_p_script), m_name(_p_name), m_func_id(DISPID_UNKNOWN) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
+
+TError&  CFunction::Error (void) const { return this->m_error; }
+
+err_code CFunction::Execute (void) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	if (this->Is_valid() == false) // checks script pointer;
+		return this->Error();
+
+	if (this->m_func_id < 0) // the function identifier is not retrieved yet;
+		if (false == this->Is_defined())
+			return this->Error();
+
+	CComVariant v_result;
+	CExcepInfo  e_info;
+	UINT   u_err_index  = 0;
+	// https://learn.microsoft.com/en-us/windows/win32/api/oaidl/nf-oaidl-idispatch-invoke ;
+	this->m_error << this->m_script->Invoke(
+		this->m_func_id, IID_NULL, LOCALE_USER_DEFAULT, DISPATCH_METHOD, &this->Params().Raw(), &v_result, &e_info, &u_err_index
+	);
+
+	return this->Error();
+}
+
+bool  CFunction::Is_defined (void) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	if (this->Is_valid() == false) // checks script pointer;
+		return false == this->Error().Is();
+
+	this->m_func_id = DISPID_UNKNOWN;
+	t_char* p_buffer = this->m_name.GetBuffer();
+	// https://learn.microsoft.com/en-us/windows/win32/api/oaidl/nf-oaidl-idispatch-getidsofnames ;
+	this->m_error <<this->m_script->GetIDsOfNames(IID_NULL, &p_buffer, 1, LOCALE_USER_DEFAULT, &this->m_func_id);
+	return false == this->Error();
+}
+
+bool CFunction::Is_valid (void) const {
+	this->m_error <<__METHOD__<<__s_ok;
+	if (this->m_name.IsEmpty()) { this->m_error <<__e_inv_arg = p_err_fun_name_not_set; return false; }
+	if (this->m_script == nullptr) { this->m_error <<__e_pointer = p_err_script_not_set; return false; }
+
+	return true;
+}
+
+#pragma endregion
+#pragma region cls::CParam{}
+
+CParam:: CParam (void) { TBase::m_error >>__CLASS__; }
+CParam:: CParam (const CParam& _src) { *this = _src; }
+CParam:: CParam (CParam&& _victim) { *this = _victim;}
+/* The question: I have asked you about 'moving' CComVariant because I care about how this class will 'live' inside ::std::deque and ::std::vector containers.
+   Google AI:
+   CComVariant is 100% safe to store, copy, resize, and destroy inside std::deque and std::vector because
+   it obeys the C++ Rule of Three properly (CComVariant(const CComVariant&), operator=(const CComVariant&), and ~CComVariant()).
+*/
+CParam&  CParam::operator = (const CParam& _src) { (TBase&)*this = (const TBase&)_src; (TVar&)*this = (const TVar&)_src;  return *this; }
+CParam&  CParam::operator = (CParam&& _victim) { *this = (const CParam&)_victim; return *this; }
+
+#pragma endregion
+#pragma region cls::CParams {}
+
+CParams:: CParams (void) : m_prm_disp{0} { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("Param's collection is not set"); }
+CParams::~CParams (void) {}
+
+err_code  CParams::Append (const CParam& _param) {
+	_param;
+	this->m_error <<__METHOD__<<__s_ok;
+
+	if (false == CParam::Is_valid(_param, this->m_error))
+		return this->Error();
+
+	try {
+		this->m_dat_cache.insert(this->m_dat_cache.begin(), _param);   // keeps __stdcall input parameters' order;
+		this->m_prm_disp.cArgs  = static_cast<UINT>(this->m_dat_cache.size());
+		this->m_prm_disp.rgvarg = this->m_dat_cache.data();
+	}
+	catch (const ::std::bad_alloc&) { this->m_error <<__e_no_memory; } // this actually must never occur;
+
+	return this->Error();
+}
+
+TError&   CParams::Error (void) const { return this->m_error; }
+const
+var_cache_t& CParams::Get (void) const { return this->m_dat_cache; }
+var_cache_t& CParams::Get (void)       { return this->m_dat_cache; }
+const
+DISPPARAMS& CParams::Raw (void) const { return this->m_prm_disp; }
+DISPPARAMS& CParams::Raw (void)       { return this->m_prm_disp; }
+
+CParams::operator const DISPPARAMS& (void) const { return this->Raw(); }
+
+#pragma endregion
+#pragma region cls::CParam{}
+
+bool CParam::Is_valid (const CParam& _param, CError& _error) {
+	_param; _error;
+	_error <<__s_ok;
+	switch (_param.vt)
+    {
+	case VT_I1:  case VT_UI1:
+	case VT_I2:  case VT_UI2:
+	case VT_I4:  case VT_UI4:
+	case VT_I8:  case VT_UI8:
+	case VT_INT: case VT_UINT:
+	case VT_R4:  case VT_R8:
+	case VT_BOOL:
+	case VT_BSTR:
+		break;
+	default:
+		// rejects VT_EMPTY, VT_NULL, VT_ERROR, VT_DISPATCH, VT_UNKNOWN, arrays, etc.
+		_error << __e_type;
+    }
+	return false == _error;
+}
+
+#pragma endregion
+#pragma region cls::CScript{}
+
+CScript::CScript (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = p_err_script_not_set; }
+
+err_code CScript::Create (const TWebBrwPtr& _p_browser) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	if (nullptr == _p_browser)
+		return this->m_error <<__e_pointer = p_err_brw_ptr_invalid;
+	if (this->Is_valid())
+		return this->m_error <<(err_code)TErrCodes::eObject::eExists;
+
+	TDispPtr p_doc_disp;
+	this->m_error <<_p_browser->get_Document(&p_doc_disp);
+	if (this->m_error)
+		return this->Error();
+
+	CComQIPtr<IHTMLDocument2> p_html_doc(p_doc_disp);
+	if (nullptr == p_html_doc)
+		return this->m_error <<__e_no_iface;
+
+	this->m_error << p_html_doc->get_Script(&this->m_script);
+	if (this->Error()) {}
+	else if (this->Is_valid() == false) this->m_error <<__e_no_iface;
+		
+	return this->Error();
+}
+
+err_code CScript::Destroy (void) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	if (false == this->Is_valid())
+		return this->Error();
+
+	this->m_script = nullptr; this->m_error <<__e_blank = p_err_script_not_set;
+
+	return this->Error();
+}
+
+TError&   CScript::Error (void) const { return this->m_error; }
+
+bool      CScript::Is_valid (void) const { return nullptr != this->m_script; }
+const
+TDispPtr& CScript::Ptr (void) const { return this->m_script; }
+
+CScript&  CScript::operator <<(const TWebBrwPtr& _p_browser) { this->Create(_p_browser); return *this; }
+
+CScript::operator const TDispPtr& (void) const { return this->m_script; }
+
+#pragma endregion
+#if (0)
 #pragma region cls::CScript{}
 
 CScript:: CScript (TBrwWndPtr& _p_wrapper) : m_control(_p_wrapper) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
@@ -258,3 +487,4 @@ err_code CScript_Coll::Get_Items (void) {
 }
 
 #pragma endregion
+#endif

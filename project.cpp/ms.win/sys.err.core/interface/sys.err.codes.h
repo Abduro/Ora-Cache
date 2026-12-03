@@ -21,6 +21,7 @@
 #define __e_no_memory  E_OUTOFMEMORY
 #define __e_not_found  TYPE_E_ELEMENTNOTFOUND
 #define __e_not_impl   E_NOTIMPL
+#define __e_blank      OLE_E_BLANK
 #define __e_not_inited OLE_E_BLANK
 
 #define __e_rect OLE_E_INVALIDRECT

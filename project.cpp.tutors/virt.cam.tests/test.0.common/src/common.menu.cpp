@@ -8,7 +8,7 @@ using namespace ::test::gui::menus;
 
 #pragma region cls::CShortcut{}
 
-CShortcut:: CShortcut (void) : m_h_menu(0), m_res_id(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("Shortcut menu is not created yet;"); }
+CShortcut:: CShortcut (void) : m_h_menu(0), m_shortcut(0), m_res_id(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("Shortcut menu is not created yet;"); }
 CShortcut::~CShortcut (void) { this->Destroy(); }
 
 err_code CShortcut::Destroy (void) {
@@ -29,7 +29,11 @@ err_code CShortcut::Destroy (void) {
 
 TError&  CShortcut::Error (void) const { return this->m_error; }
 
-bool CShortcut::Is_valid (void) const { return nullptr != this->m_h_menu && !!::IsMenu(this->m_h_menu); }
+HMENU const CShortcut::Get_handle (void) const { return this->m_shortcut; }
+
+bool CShortcut::Is_valid (void) const {
+	return nullptr != this->m_h_menu && !!::IsMenu(this->m_h_menu);
+}
 
 err_code CShortcut::Load (const uint16_t _res_id) {
 	_res_id;
@@ -50,9 +54,10 @@ err_code CShortcut::Load (const uint16_t _res_id) {
 
 	if (this->Is_valid() == false)
 		this->m_error.Last();
-	else
+	else {
 		this->m_res_id = _res_id; // caches resource identifier;
-
+		this->m_shortcut = ::GetSubMenu(this->m_h_menu, 0); // this is what is required;
+	}
 	return this->Error();
 }
 
@@ -80,7 +85,7 @@ uint32_t CShortcut::Track (const HWND _h_owner, const point_t& _pt_screen) {
 	static const uint32_t u_flags = TPM_HORIZONTAL|TPM_VERTICAL|TPM_NONOTIFY|TPM_RETURNCMD; 
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-trackpopupmenuex ;
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsubmenu ;
-	u_cmd_id = ::TrackPopupMenuEx(::GetSubMenu(this->m_h_menu, 0), u_flags, _pt_screen.x, _pt_screen.y, _h_owner, nullptr);
+	u_cmd_id = ::TrackPopupMenuEx(this->Get_handle(), u_flags, _pt_screen.x, _pt_screen.y, _h_owner, nullptr);
 	if (u_cmd_id == 0) {
 		this->m_error.Last();
 	} else {}
@@ -91,5 +96,7 @@ CShortcut& CShortcut::operator << (uint16_t _res_id) {
 	_res_id;
 	this->Load (_res_id); return *this;
 }
+
+CShortcut::operator HMENU const (void) const { return this->Get_handle(); }
 
 #pragma endregion

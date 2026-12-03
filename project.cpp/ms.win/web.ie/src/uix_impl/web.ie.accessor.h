@@ -13,7 +13,7 @@ namespace ex_ui { namespace web { namespace IE { namespace core { using namespac
 	// https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa752127(v=vs.85) ;
 	class CAccessor {
 	public:
-		 CAccessor (CAxWindow& browser_ref);
+		 CAccessor (CAxWindow& _host_ref);
 		 CAccessor (void) = delete; CAccessor (const CAccessor&) = delete; CAccessor (CAccessor&&) = delete;
 		~CAccessor (void) = default;
 
@@ -27,7 +27,7 @@ namespace ex_ui { namespace web { namespace IE { namespace core { using namespac
 
 	private:
 		CAccessor& operator = (const CAccessor&) = delete; CAccessor& operator = (CAccessor&&) = delete;
-		CAxWindow& m_browser;
+		CAxWindow& m_host;
 		CError     m_error;
 	};
 

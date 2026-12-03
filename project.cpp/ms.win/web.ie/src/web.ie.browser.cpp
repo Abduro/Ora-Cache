@@ -17,7 +17,7 @@ static CWebBrowser* p_browser = 0;
 
 #pragma region cls::CWebBrowser{}
 
-CWebBrowser:: CWebBrowser(IWbEvtHandler& evt_ref) : m_command(m_host), m_content(m_host), m_script(m_host), m_state(this) {
+CWebBrowser:: CWebBrowser(IWbEvtHandler& evt_ref) : m_command(m_host), m_content(m_host), m_state(this) {
 	evt_ref;
 	m_error >> __CLASS__ << __METHOD__;
 	try { m_host = ::std::make_shared<CBrowserHost>(evt_ref); } catch (::std::bad_alloc&){ ATLASSERT(0); this->m_error <<__e_no_memory; }
@@ -57,6 +57,9 @@ err_code  CWebBrowser::Create (const HWND hParent, const rect_t& rcArea, const b
 			this->m_browser = pControl;
 		}
 	}
+	else if (__failed(this->Script().Create(this->Ctrl()))) {
+		this->m_error = this->Script().Error();
+	}
 	return this->Error();
 }
 
@@ -75,6 +78,9 @@ err_code  CWebBrowser::Create (const HWND hParent, const rect_t& rcArea, CComPtr
 		if (this->Error() == false) {
 			this->m_browser = pControl;
 		}
+	}
+	else if (__failed(this->Script().Create(this->Ctrl()))) {
+		this->m_error = this->Script().Error();
 	}
 	return this->Error();
 }

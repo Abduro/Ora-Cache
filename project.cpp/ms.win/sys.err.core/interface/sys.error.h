@@ -106,9 +106,9 @@ namespace shared { namespace sys_core {
 
 		_pc_sz  Get (void) const;        // gets error state details;
 		void    Set (const bool _reset); // if _reset is true, error state is OLE_E_BLANK; otherwise, the state is set to false (i.e. S_OK);
-		void    Set (const dword_t    _err_code);
-		void    Set (const dword_t    _err_code , _pc_sz _lp_sz_desc, ...); // sets the object state manually;
-		void    Set (const dword_t    _err_code , const UINT resId); // sets the object state manually, description is loaded from string resource specified by identifier
+		void    Set (const dword_t  _err_code);
+		void    Set (const dword_t  _err_code , _pc_sz _lp_sz_desc, ...); // sets the object state manually;
+		void    Set (const dword_t  _err_code , const UINT resId); // sets the object state manually, description is loaded from string resource specified by identifier
 		void    Set (const err_code _err_code); // sets error code and updates error description;
 		void    Set (const err_code _err_code , _pc_sz _lp_sz_desc, ...); // sets the object state manually;
 		void    Set (const err_code _err_code , const UINT resId); // sets the object state manually, description is loaded from string resource specified by identifier
@@ -120,9 +120,10 @@ namespace shared { namespace sys_core {
 		operator bool    (void) const;   // returns TRUE when state indicates a ***failure*** (i.e. is not S_OK);
 		operator _pc_sz  (void) const;   // gets error state details;
 
-		CErr_State&   operator= (const bool _reset); // if _reset is true, error state is a failure ; otherwise, the state is false (i.e. S_OK);
-		CErr_State&   operator= (const CErr_State&);
-		CErr_State&   operator= (_pc_sz  _sz_desc);
+		CErr_State& operator = (const bool _reset); // if _reset is true, error state is a failure ; otherwise, the state is false (i.e. S_OK);
+		CErr_State& operator = (const CErr_State&);
+		CErr_State& operator = (_pc_sz   _sz_desc);
+		CErr_State& operator <<(const _com_error&);
 
 		bool operator == (err_code) const; // compares the input result with this state object result value; [not thread safe]
 		bool operator != (err_code) const; // compares the input result with this state object result value; [not thread safe]
@@ -151,7 +152,7 @@ namespace shared { namespace sys_core {
 		void        Class (_pc_sz _lp_class, const bool bFormatted);  // sets the error source class name;
 		void        Clear (void)       ;        // sets the error object to success state, i.e. no error state;
 		dword_t     Code  (void) const ;        // gets Win API error code;
-		void        Code  (const dword_t);        // sets Win API error code;
+		void        Code  (const dword_t);      // sets Win API error code;
 		_pc_sz      Desc  (void) const ;        // gets the current description;
 		bool        Is    (void) const ;        // returns true if the object is in error state, otherwise, false, i.e. no error;
 		TLangRef&   Lang  (void) const ;        // gets language identifier;
@@ -172,11 +173,12 @@ namespace shared { namespace sys_core {
 		};
 		CString Print (const CError::e_print = CError::e_print::e_all) const;
 
-		CError& operator= (const _com_error&);      // sets error info from COM error object;
-		CError& operator= (const CError&)    ;      // sets error info from other error object;
-		CError& operator= (const dword_t _code);      // sets error result from win 32 error code;
-		CError& operator= (const err_code _hr);     // sets error result; S_OK is acceptable;
-		CError& operator= (_pc_sz _lp_desc );       // sets error description;
+		CError& operator = (const _com_error&);     // sets error info from COM error object;
+		CError& operator = (const CError&)    ;     // sets error info from other error object;
+		CError& operator = (const dword_t _code);   // sets error result from win 32 error code;
+		CError& operator = (const err_code _hr);    // sets error result; S_OK is acceptable;
+		CError& operator = (_pc_sz _lp_desc );      // sets error description;
+		CError& operator = (const EXCEPINFO&);      // sets error info from COM error structure;
 
 		// ToDo: there is some mess with assignment operators; needs to be reviewed;
 		CError& operator<<(const err_code _hr);     // sets error result; intended for using in routines for error initial state set;

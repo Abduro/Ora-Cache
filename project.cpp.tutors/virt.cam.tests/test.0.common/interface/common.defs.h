@@ -9,6 +9,9 @@
 #include <atlstr.h>       // https://learn.microsoft.com/en-us/cpp/atl-mfc-shared/reference/cstringt-class ;
 #include <cstdint>
 #include <tchar.h>
+#include <pathcch.h>      // https://learn.microsoft.com/en-us/windows/win32/api/pathcch/nf-pathcch-pathcchstriptoroot ;
+
+#pragma comment(lib, "Pathcch.lib")
 
 #include "shared.dbg.h"
 #include "shared.types.h"

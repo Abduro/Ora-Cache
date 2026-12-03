@@ -27,7 +27,7 @@ namespace ex_ui { namespace web { namespace IE { namespace core { namespace _imp
 
 #pragma region cls::CAccessor{}
 
-CAccessor::CAccessor (CAxWindow& browser_ref) : m_browser(browser_ref) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
+CAccessor::CAccessor (CAxWindow& _host_ref) : m_host(_host_ref) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
 
 TError& CAccessor::Error (void) const { return this->m_error; }
 
@@ -49,12 +49,12 @@ err_code CAccessor::Document0 (TDispatchPtr& doc_ref) {
 	doc_ref;
 	this->m_error <<__METHOD__<<__s_ok;
 
-	if (!m_browser.IsWindow())
+	if (!this->m_host.IsWindow())
 		return this->m_error << __e_hwnd;
 	
 	do {
 		CComPtr<IUnknown> pControl;
-		this->m_error << m_browser.QueryControl(&pControl); if (this->m_error) break;
+		this->m_error << this->m_host.QueryControl(&pControl); if (this->m_error) break;
 
 		CComQIPtr<IWebBrowser2> pBrowser;
 		this->m_error << pControl.QueryInterface(&pBrowser); if (this->m_error) break;

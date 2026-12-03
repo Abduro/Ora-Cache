@@ -73,7 +73,7 @@ namespace test { namespace app { namespace storage {
 		CTimestamp m_stamp;
 	};
 
-	typedef ::std::map<qword_t, CMruItem> TMruItems;
+	typedef ::std::map<qword_t, CMruItem, ::std::greater<qword_t>> TMruItems; // the key is a timestamp value, the map value is CMruItem (contains HTML path from the registry);
 
 	class CMruList {
 	public:
@@ -81,6 +81,7 @@ namespace test { namespace app { namespace storage {
 		~CMruList (void);
 
 		err_code AddUrl (_pc_sz _p_html_path); // adds new recent item by input html file path;
+		err_code ApplyTo (HMENU const);        // updates MRU 'Recent' submenu by using its descriptor/handle;  
 
 		TError&  Error (void) const;
 		const

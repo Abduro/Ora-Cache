@@ -4,3 +4,5 @@
 */
 #include "test.gui.defs.h"
 
+#include <deque>
+std::deque<int> d_q;

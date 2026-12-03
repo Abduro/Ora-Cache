@@ -245,6 +245,12 @@ CErr_State&   CErr_State::operator= (_pc_sz  _sz_desc) {
 bool CErr_State::operator == (err_code _value) const { return TBase::m_result == _value; }
 bool CErr_State::operator != (err_code _value) const { return TBase::m_result != _value; }
 
+CErr_State& CErr_State::operator <<(const _com_error& _error) {
+	_error;
+	this->Set(_error.Error(), (_pc_sz) _error.Description());
+	return *this;
+}
+
 #pragma endregion
 
 namespace shared { namespace sys_core {
@@ -279,9 +285,9 @@ void     CError::Class (_pc_sz _lp_sz_val, const bool bFormatted) {
 	}
 }
 
-void      CError::Clear (void)           { m_state = false; }
-dword_t     CError::Code  (void) const     { return (dword_t)m_state; }
-void      CError::Code  (const dword_t _v) { ((CErr_Base&)m_state) = _v;
+void     CError::Clear (void)           { m_state = false; }
+dword_t  CError::Code  (void) const     { return (dword_t)m_state; }
+void     CError::Code  (const dword_t _v) { ((CErr_Base&)m_state) = _v;
 	this->State() = (_pc_sz)(CErr_Fmt() << (CErr_Pattern() << CErr_Pattern::e_line) << *this);
 }
 _pc_sz    CError::Desc  (void) const { return m_state; }
@@ -373,9 +379,7 @@ CError& CError::operator<<(_pc_sz _p_method)  {  this->Method(_p_method); return
 
 CError& CError::operator = (const _com_error& err_ref) {
 	err_ref;
-	this->State().Set( // TODO: what is about this one: this->State() << _com_error()?
-		err_ref.Error(), (_pc_sz) err_ref.Description()
-	);
+	this->State() << err_ref; // the state class has also the locker;
 	Safe_Lock(m_state);
 	this->m_class = (_pc_sz)err_ref.Source();
 	return *this;
@@ -392,6 +396,36 @@ CError& CError::operator = (const CError& _err) {
 
 	return *this;
 }
+
+CError& CError::operator = (const EXCEPINFO& _exep_info) {
+	_exep_info;
+	using namespace ::ATL;
+	// Google AI code (adapted);
+	if (_exep_info.pfnDeferredFillIn)
+	    _exep_info.pfnDeferredFillIn(const_cast<EXCEPINFO*>(&_exep_info));
+
+	const err_code n_result = _exep_info.scode != 0 ? _exep_info.scode : DISP_E_EXCEPTION;
+
+	CComPtr<ICreateErrorInfo> spCreateErr;
+	if (__succeeded(::CreateErrorInfo(&spCreateErr)) && spCreateErr)
+	{
+		if (_exep_info.bstrSource) spCreateErr->SetSource(_exep_info.bstrSource);
+		if (_exep_info.bstrDescription) spCreateErr->SetDescription(_exep_info.bstrDescription);
+		if (_exep_info.bstrHelpFile) spCreateErr->SetHelpFile(_exep_info.bstrHelpFile);
+
+		spCreateErr->SetHelpContext(_exep_info.dwHelpContext);
+
+		CComPtr<IErrorInfo> spErrInfo;
+		if (__succeeded(spCreateErr->QueryInterface(IID_PPV_ARGS(&spErrInfo))) && spErrInfo)
+		{
+			// fAddRef = true because CComPtr releases spErrInfo when leaving scope;
+			*this = _com_error(n_result, spErrInfo, true);
+		}
+	}
+
+	return *this;
+}
+
 CError& CError::operator = (const dword_t  _code) { (m_state).Set(_code); return *this; }
 CError& CError::operator = (const err_code  _hr) { (m_state).Set(_hr); return *this; }
 CError& CError::operator = (_pc_sz  _p_desc  ) { this->State() = _p_desc; return *this; }

@@ -26,6 +26,7 @@
 #include <mshtml.h>
 #include <mshtmdid.h>
 
+#include <deque>       // primarily used for keeping JavaScript function parameters in reverse order (for making __stdcall);
 #include <map>
 #include <vector>
 
