@@ -16,6 +16,31 @@ CHandler::~CHandler (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
 
+l_result   CHandler::OnCommand(uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
+	_b_handled = __s_ok;
+	l_result l_result = 0;
+
+	Safe_Lock(TBase::m_guard);
+
+	for (TMenuEvtListeners::iterator it_ = m_sinks.begin (); it_ != m_sinks.end (); ++it_) {
+		IMenuEventSink* const pSink = *it_;
+		if (0 == pSink)
+			continue;
+
+		err_code n_result = pSink->IEvtMenu_OnCommand(_w_param, _l_param);
+		if (__s_ok == n_result) {
+			_b_handled = true;
+			break;
+		}
+		if (__failed (n_result)) {
+			m_error << __METHOD__ << n_result;
+			break;
+		}
+	}
+
+	return  l_result;
+}
+
 l_result   CHandler::OnInit (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
 	_b_handled = __s_ok;
 	l_result l_result = 0;

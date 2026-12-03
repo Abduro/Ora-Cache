@@ -39,7 +39,6 @@ namespace ex_ui { namespace web { namespace IE { namespace _impl {
 		CExcepInfo& operator=(const CExcepInfo&) = delete;
 	};
 
-
 	class CScript_helper {
 	public:
 		 CScript_helper (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
@@ -106,7 +105,7 @@ namespace ex_ui { namespace web { namespace IE { namespace _impl {
 
 #pragma region cls::CBase{}
 
-CJsBase::CBase (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
+CJsBase::CBase (_pc_sz _p_name) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; if (_p_name) *this << _p_name; }
 CJsBase::CBase (const CJsBase& _src) : CBase() { *this = _src; }
 CJsBase::CBase (CJsBase&& _victim) : CBase() { *this = _victim; }
 
@@ -132,54 +131,62 @@ err_code CJsBase::Name (_pc_sz _p_name) {
 CJsBase& CJsBase::operator = (const CJsBase& _src) { *this <<_src.Name(); return *this; }
 CJsBase& CJsBase::operator = (CJsBase&& _victim) { *this = (const CJsBase&)_victim; return *this; }
 
+CJsBase& CJsBase::operator <<(_pc_sz _p_name) { this->Name(_p_name); return *this; }
+
 #pragma endregion
 #pragma region cls::CFunction{}
 
-CFunction::CFunction (TScriptPtr _p_script, _pc_sz _p_name) : m_script(_p_script), m_name(_p_name), m_func_id(DISPID_UNKNOWN) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
-
-TError&  CFunction::Error (void) const { return this->m_error; }
+CFunction::CFunction (TScriptPtr _p_script, _pc_sz _p_name) : TBase(_p_name), m_script(_p_script), m_func_id(DISPID_UNKNOWN) { TBase::m_error >>__CLASS__; }
 
 err_code CFunction::Execute (void) {
-	this->m_error <<__METHOD__<<__s_ok;
+	TBase::m_error <<__METHOD__<<__s_ok;
+	this->m_result.Clear();
 
 	if (this->Is_valid() == false) // checks script pointer;
-		return this->Error();
+		return TBase::Error();
 
 	if (this->m_func_id < 0) // the function identifier is not retrieved yet;
 		if (false == this->Is_defined())
-			return this->Error();
+			return TBase::Error();
 
-	CComVariant v_result;
+	TVariant  v_result;
 	CExcepInfo  e_info;
-	UINT   u_err_index  = 0;
+	UINT    u_err_index = 0;
 	// https://learn.microsoft.com/en-us/windows/win32/api/oaidl/nf-oaidl-idispatch-invoke ;
-	this->m_error << this->m_script->Invoke(
+	TBase::m_error << this->m_script->Invoke(
 		this->m_func_id, IID_NULL, LOCALE_USER_DEFAULT, DISPATCH_METHOD, &this->Params().Raw(), &v_result, &e_info, &u_err_index
 	);
+	if (TBase::Error() || e_info.scode != __s_ok) {
+		TBase::m_error = e_info;
+	}
 
-	return this->Error();
+	return TBase::Error();
 }
 
 bool  CFunction::Is_defined (void) {
-	this->m_error <<__METHOD__<<__s_ok;
+	TBase::m_error <<__METHOD__<<__s_ok;
 
 	if (this->Is_valid() == false) // checks script pointer;
-		return false == this->Error().Is();
+		return false == TBase::Error().Is();
 
 	this->m_func_id = DISPID_UNKNOWN;
 	t_char* p_buffer = this->m_name.GetBuffer();
 	// https://learn.microsoft.com/en-us/windows/win32/api/oaidl/nf-oaidl-idispatch-getidsofnames ;
-	this->m_error <<this->m_script->GetIDsOfNames(IID_NULL, &p_buffer, 1, LOCALE_USER_DEFAULT, &this->m_func_id);
-	return false == this->Error();
+	TBase::m_error <<this->m_script->GetIDsOfNames(IID_NULL, &p_buffer, 1, LOCALE_USER_DEFAULT, &this->m_func_id);
+	return false == TBase::Error();
 }
 
-bool CFunction::Is_valid (void) const {
-	this->m_error <<__METHOD__<<__s_ok;
-	if (this->m_name.IsEmpty()) { this->m_error <<__e_inv_arg = p_err_fun_name_not_set; return false; }
-	if (this->m_script == nullptr) { this->m_error <<__e_pointer = p_err_script_not_set; return false; }
+bool  CFunction::Is_valid (void) const {
+	TBase::m_error <<__METHOD__<<__s_ok;
+	if (this->m_name.IsEmpty()) { TBase::m_error <<__e_inv_arg = p_err_fun_name_not_set; return false; }
+	if (this->m_script == nullptr) { TBase::m_error <<__e_pointer = p_err_script_not_set; return false; }
 
 	return true;
 }
+const
+TVariant& CFunction::Result (void) const { return this->m_result; }
+
+CFunction& CFunction::operator << (const TScriptPtr _script) { this->m_script = _script; return *this; }
 
 #pragma endregion
 #pragma region cls::CParam{}
@@ -198,27 +205,26 @@ CParam&  CParam::operator = (CParam&& _victim) { *this = (const CParam&)_victim;
 #pragma endregion
 #pragma region cls::CParams {}
 
-CParams:: CParams (void) : m_prm_disp{0} { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("Param's collection is not set"); }
+CParams:: CParams (_pc_sz _p_set_name) : TBase(_p_set_name), m_prm_disp{0} { TBase::m_error >>__CLASS__<<__e_not_inited = _T("Param's collection is not set"); }
 CParams::~CParams (void) {}
 
 err_code  CParams::Append (const CParam& _param) {
 	_param;
-	this->m_error <<__METHOD__<<__s_ok;
+	TBase::m_error <<__METHOD__<<__s_ok;
 
-	if (false == CParam::Is_valid(_param, this->m_error))
-		return this->Error();
+	if (false == CParam::Is_valid(_param, TBase::m_error))
+		return TBase::Error();
 
 	try {
 		this->m_dat_cache.insert(this->m_dat_cache.begin(), _param);   // keeps __stdcall input parameters' order;
 		this->m_prm_disp.cArgs  = static_cast<UINT>(this->m_dat_cache.size());
 		this->m_prm_disp.rgvarg = this->m_dat_cache.data();
 	}
-	catch (const ::std::bad_alloc&) { this->m_error <<__e_no_memory; } // this actually must never occur;
+	catch (const ::std::bad_alloc&) { TBase::m_error <<__e_no_memory; } // this actually must never occur;
 
-	return this->Error();
+	return TBase::Error();
 }
 
-TError&   CParams::Error (void) const { return this->m_error; }
 const
 var_cache_t& CParams::Get (void) const { return this->m_dat_cache; }
 var_cache_t& CParams::Get (void)       { return this->m_dat_cache; }
@@ -227,6 +233,7 @@ DISPPARAMS& CParams::Raw (void) const { return this->m_prm_disp; }
 DISPPARAMS& CParams::Raw (void)       { return this->m_prm_disp; }
 
 CParams::operator const DISPPARAMS& (void) const { return this->Raw(); }
+CParams::operator       DISPPARAMS& (void)       { return this->Raw(); }
 
 #pragma endregion
 #pragma region cls::CParam{}
@@ -255,44 +262,49 @@ bool CParam::Is_valid (const CParam& _param, CError& _error) {
 #pragma endregion
 #pragma region cls::CScript{}
 
-CScript::CScript (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = p_err_script_not_set; }
+using CJsFunc = JavaScript::CFunction;
+
+CScript::CScript (_pc_sz _p_script_name) : TBase(_p_script_name) { TBase::m_error >>__CLASS__<<__e_blank = p_err_script_not_set; }
 
 err_code CScript::Create (const TWebBrwPtr& _p_browser) {
-	this->m_error <<__METHOD__<<__s_ok;
+	TBase::m_error <<__METHOD__<<__s_ok;
 
 	if (nullptr == _p_browser)
-		return this->m_error <<__e_pointer = p_err_brw_ptr_invalid;
+		return TBase::m_error <<__e_pointer = p_err_brw_ptr_invalid;
 	if (this->Is_valid())
-		return this->m_error <<(err_code)TErrCodes::eObject::eExists;
+		return TBase::m_error <<(err_code)TErrCodes::eObject::eExists;
 
 	TDispPtr p_doc_disp;
-	this->m_error <<_p_browser->get_Document(&p_doc_disp);
-	if (this->m_error)
-		return this->Error();
+	TBase::m_error <<_p_browser->get_Document(&p_doc_disp);
+	if (TBase::Error())
+		return TBase::Error();
 
 	CComQIPtr<IHTMLDocument2> p_html_doc(p_doc_disp);
 	if (nullptr == p_html_doc)
-		return this->m_error <<__e_no_iface;
+		return TBase::m_error <<__e_no_iface;
 
-	this->m_error << p_html_doc->get_Script(&this->m_script);
-	if (this->Error()) {}
-	else if (this->Is_valid() == false) this->m_error <<__e_no_iface;
+	TBase::m_error << p_html_doc->get_Script(&this->m_script);
+	if (TBase::Error()) {}
+	else if (this->Is_valid() == false) TBase::m_error <<__e_no_iface;
+	else this->Func() << this->m_script;
 		
-	return this->Error();
+	return TBase::Error();
 }
 
 err_code CScript::Destroy (void) {
-	this->m_error <<__METHOD__<<__s_ok;
+	TBase::m_error <<__METHOD__<<__s_ok;
 
 	if (false == this->Is_valid())
-		return this->Error();
+		return TBase::Error();
 
-	this->m_script = nullptr; this->m_error <<__e_blank = p_err_script_not_set;
+	this->m_script = nullptr; TBase::m_error <<__e_blank = p_err_script_not_set; this->Func() << nullptr;
 
-	return this->Error();
+	return TBase::Error();
 }
 
-TError&   CScript::Error (void) const { return this->m_error; }
+const
+CJsFunc& CScript::Func (void) const { return this->m_func; }
+CJsFunc& CScript::Func (void)       { return this->m_func; }
 
 bool      CScript::Is_valid (void) const { return nullptr != this->m_script; }
 const

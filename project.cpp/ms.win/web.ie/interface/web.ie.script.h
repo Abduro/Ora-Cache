@@ -22,7 +22,7 @@ namespace JavaScript {
 
 	class CBase {
 	protected:
-		CBase (void); CBase (const CBase&); CBase (CBase&&); ~CBase (void) = default;
+		CBase (_pc_sz _p_name = nullptr); CBase (const CBase&); CBase (CBase&&); ~CBase (void) = default;
 		
 	public:
 		TError&  Error (void) const;
@@ -30,7 +30,8 @@ namespace JavaScript {
 		err_code Name (_pc_sz);        // sets the function / parameter name, it should be set before calling 'Execute' method;
 		bool  Is_valid (void) const;   // checks the object name only;
 
-		CBase& operator = (const CBase&); CBase& operator = (CBase&&); // error C2248: 'CBase::operator =': cannot access protected member declared in class 'CBase';
+		CBase& operator = (const CBase&);
+		CBase& operator = (CBase&&);   // error C2248: 'CBase::operator =': cannot access protected member declared in class 'CBase';
 		CBase& operator <<(_pc_sz _p_name);
 
 	protected:
@@ -57,27 +58,26 @@ namespace JavaScript {
 	   Google AI:
 	   Haha, yes - you read the parameter list right-to-left just like Arabic script, all to keep the x86 stack pointer happy! :-D
 	*/
-	class CParams {
+	class CParams : public CBase { typedef CBase TBase;
 	public:
-		 CParams (void); CParams (const CParams&) = delete; CParams (CParams&&) = delete;
+		 CParams (_pc_sz _p_set_name = nullptr); CParams (const CParams&) = delete; CParams (CParams&&) = delete;
 		~CParams (void);
 
 		err_code  Append (const CParam&);
-		TError&   Error (void) const;
 
 		const
 		var_cache_t& Get (void) const;   // gets the reference to parameters' vector; (ro)
 		var_cache_t& Get (void);         // gets the reference to parameters' vector; (rw)
 		const
 		DISPPARAMS& Raw (void) const;
-		DISPPARAMS& Raw (void);
+		DISPPARAMS& Raw (void);          // IDispatch->Invoke() requires not constant pointer, const_cast is not used;
 
 		operator const DISPPARAMS& (void) const;
+		operator       DISPPARAMS& (void) ;
 
 	private:
 		CParams& operator = (const CParams&) = delete; CParams& operator = (CParams&&) = delete;
-		mutable
-		CError      m_error;
+
 		var_cache_t m_dat_cache;  // this is a storage of the parameters for dynamic change a set of required parameters;
 		DISPPARAMS  m_prm_disp;   // this is an actual dispatch parameters which are used in Invoke method of JavaScript function;
 	};
@@ -87,45 +87,47 @@ namespace JavaScript {
 	VT_NULL  (1) | (none)                | Explicit null value: JavaScript returns null. (A null COM interface pointer instead uses vt = VT_DISPATCH with pdispVal = nullptr.);
 	VT_ERROR (10)| scode (SCODE/HRESULT) | Error code or omitted optional parameter;
 	*/
-	class CFunction {
+	class CFunction : public CBase { typedef CBase TBase;
 	public:
 		CFunction (TScriptPtr = nullptr, _pc_sz _p_name = nullptr);
 		CFunction (const CFunction&) = delete; CFunction (CFunction&&) = delete; ~CFunction (void) = default;
 
-		TError&  Error (void) const;
 		err_code Execute (void);
 
 		bool  Is_defined (void);       // checks the function with such name exists or is defined in javascript code;
 		bool  Is_valid (void) const;   // checks the script pointer and function name are set;
 
-		_pc_sz   Name (void) const;    // gets currently set function name;
-		err_code Name (_pc_sz);        // sets the function name, it should be set before calling 'Execute' method;
 		const
 		CParams& Params (void) const;  // gets the reference to function parameters object which is used for executing this function; (ro)
 		CParams& Params (void);        // gets the reference to function parameters object which is used for executing this function; (rw)
+		const
+		TVariant& Result (void) const; // returns a reference to result of last call of this function;
 
 		CFunction& operator << (const TScriptPtr);
 
 	private:
 		CFunction& operator = (const CFunction&) = delete; CFunction& operator = (CFunction&&) = delete;
-		mutable
-		CError     m_error;
+
 		DISPID     m_func_id; // function dispatch identifier;
 		CString    m_name;    // function mame;
 		CParams    m_params;  // parameter set for executing this function (optional);
 		TScriptPtr m_script;  // HTML document script object pointer;
+		TVariant   m_result;  // a result of the last call of the function; 
 	};
 }
 
-class CScript {
+class CScript : public JavaScript::CBase { typedef JavaScript::CBase TBase;
 public:
-	CScript (void);
+	using CJsFunc = JavaScript::CFunction;
+	CScript (_pc_sz _p_script_name = nullptr);
 	CScript (const CScript&) = delete; CScript (CScript&&) = delete; ~CScript (void) = default;
 
 	err_code Create (const TWebBrwPtr&);      // creates a script pointer for currently active HTML document interface;
 	err_code Destroy (void);                  // destroys/releases a script pointer if the pointer is valid;
+	const
+	CJsFunc& Func (void) const;
+	CJsFunc& Func (void);
 
-	TError&  Error (void) const;
 	bool  Is_valid (void) const; // checks a script pointer to be not equal to null;
 	const
 	TDispPtr& Ptr (void) const;
@@ -138,6 +140,7 @@ private:
 	CScript& operator = (const CScript&) = delete; CScript& operator = (CScript&&) = delete;
 	CError   m_error;
 	TDispPtr m_script; // IDispatch pointer of script object;
+	CJsFunc  m_func;
 };
 
 #if (0)
