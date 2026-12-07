@@ -79,6 +79,23 @@ namespace urls {
 		CError     m_error;
 	};
 
+	class CUrl {
+	public:
+		CUrl (void);
+		CUrl (_pc_sz _p_html_file_path); // creates a URL for input HTML file path;
+		CUrl (const CUrl&) = delete; CUrl (CUrl&&) = delete; ~CUrl (void) = default;
+
+		TError& Error (void) const;
+
+		_pc_sz Set_by_html (_pc_sz _p_path); // does not check input path for existence of a file; if nullptr is returned an error occurs;
+		_pc_sz operator << (_pc_sz _p_html_file_path); // returns a URL created from HTML file path;
+
+	private:
+		CUrl& operator = (const CUrl&) = delete; CUrl& operator = (CUrl&&) = delete;
+		CError  m_error;
+		CString m_url;
+	};
+
 	class CLocator {
 	public:
 		using e_url_type = CSchema::e_url_type;
@@ -92,14 +109,14 @@ namespace urls {
 		_variant_t&   Data  (void) const;
 		dword_t       DataAsCommand (void) const;
 		TErrorRef     Error (void) const;
-		err_code   Get_file (HWND const _h_owner); // opens system dialog 'Open File' and an HTML file can be selected for loading into web browser control;
+		err_code      Get_file (HWND const _h_owner); // opens system dialog 'Open File' and an HTML file can be selected for loading into web browser control;
 		const
 		CSchema& Type (void) const;
 		CSchema& Type (void) ;
 
-		_pc_sz    URL  (void) const; // gets the cached URL string pointer;
-		_pc_sz    URL  (_pc_sz lpszPattern);
-		err_code  URL  (_pc_sz lpszPattern, CString& _result);
+		_pc_sz    URL (void) const;      // gets the cached URL string pointer;
+		_pc_sz    URL (_pc_sz _pattern); // creates the cached URL by calling the method declared below;
+		err_code  URL (_pc_sz _pattern, CString& _result); // creates the cached URL by using input pattern; the input patterns is checked by CSchema class;
 
 		CLocator& operator << (const CSchema&);
 		CLocator& operator << (const e_url_type);

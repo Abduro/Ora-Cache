@@ -42,11 +42,13 @@ namespace test { namespace app { using namespace ::test::draw::defs;
 	using CShortcut = ::test::gui::menus::CShortcut;
 	using CView_1   = ::test::gui::views::_1::CView;
 
-	class CView : public TViewEvtHandler {
+	class CView : public TViewEvtHandler, public IMenuEvtSink {
 	public:
 		CView (void); CView (const CView&) = delete; CView (CView&&) = delete; ~CView (void);
 
-		virtual err_code IViewEvt_OnMessage (const MSG&) override final;
+		virtual err_code IViewEvt_OnMessage (const MSG&) override final; // this callback is called by mouse hook procedure and is used for shortcut menu track;
+		virtual err_code IEvtMenu_OnPopup (const HMENU _h_menu, const uint32_t _n_index, const bool _b_wnd_menu) override final; // is for using 'Recent' menu update;
+		virtual err_code IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) override final; // is intended for calling JavaScript functions;
 
 		TError&   Error (void) const;
 		const

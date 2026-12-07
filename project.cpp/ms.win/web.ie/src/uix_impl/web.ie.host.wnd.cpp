@@ -123,11 +123,13 @@ namespace _impl {
 			if (!pMouseData || m_cache.empty())
 				return this->Error();
 
-			for (TCache::iterator it_ = m_cache.begin(); it_ != m_cache.end(); ++it_)
-			{
-				const HWND hWnd = it_->first;
-				if (!::IsChild(hWnd, pMouseData->hwnd) && hWnd != pMouseData->hwnd)
-					continue;
+			for (TCache::iterator it_ = m_cache.begin(); it_ != m_cache.end(); ++it_) {
+
+				HWND const hWnd = it_->first; // the window handle that subscribes to mouse hook; that is the CAxWindow (the host) window handle; it is the key in subscribers' map;
+				// pMouseData->hwnd - this is the window handle which is the owner of shortcut menu being tracked;
+			//	if (!::IsChild(hWnd, pMouseData->hwnd))
+			//		continue;
+				hWnd;
 				IWbEvtHandler* const handler_ = it_->second;
 				if (!handler_)
 					break;

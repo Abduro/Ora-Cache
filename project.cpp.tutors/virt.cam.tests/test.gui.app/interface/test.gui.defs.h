@@ -6,6 +6,7 @@
 */
 #include "common.defs.h"
 #include "sys.error.h"
+#include "sys.registry.h"
 #include "sfx.tabs.ctrl.h"
 #include "shared.str.ext.h"
 #include "shared.types.h"
@@ -21,6 +22,7 @@ namespace test { namespace app { using namespace ::test::draw::defs; using names
 	using IDrawEvtSink = ex_ui::message::handlers::draw::IDrawEventSink;
 	using IFormEvtSink = ex_ui::message::handlers::frame::IFrameEventSink;
 	using ILifeEvtSink = ex_ui::message::handlers::life::ILifeEvtSink;
+	using IMenuEvtSink = ex_ui::message::handlers::menu::IMenuEventSink;
 	using ISysEvtSink  = ex_ui::message::handlers::IMsgSysEventSink;
 
 namespace cfg {

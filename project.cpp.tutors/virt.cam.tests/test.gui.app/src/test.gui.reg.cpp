@@ -6,12 +6,13 @@
 #include "test.gui.res.h"
 #include "test.gui.view.h"
 
-using namespace  ::test::app::storage;
-using CRegApp  = ::test::app::storage::route::CApp ;
-using CRegCmd  = ::test::app::storage::route::CCommand ;
-using CRegCmds = ::test::app::storage::route::CCommands;
-using CRegMru  = ::test::app::storage::route::CMru;
-using CRegRoot = ::test::app::storage::route::CRoot;
+using namespace   ::test::app::storage;
+using CRegApp   = ::test::app::storage::route::CApp ;
+using CRegCmd   = ::test::app::storage::route::CCommand ;
+using CRegCmds  = ::test::app::storage::route::CCommands;
+using CRegItems = ::test::app::storage::route::CMru::CItems;
+using CRegMru   = ::test::app::storage::route::CMru;
+using CRegRoot  = ::test::app::storage::route::CRoot;
 
 #pragma region cls::CCommand{}
 
@@ -147,7 +148,16 @@ _pc_sz CRegCmds::Root (void) {
 }
 
 #pragma endregion
+#pragma region cls::CRegItems{}
+
+_pc_sz CRegItems::Max_in_list (void) const { static _pc_sz p_name = _T("Max_In_List"); return p_name; }
+_pc_sz CRegItems::Max_in_menu (void) const { static _pc_sz p_name = _T("Max_In_Menu"); return p_name; }
+
+#pragma endregion
 #pragma region cls::CRegMru{}
+
+const
+CRegItems& CRegMru::Items (void) const { return this->m_items; }
 
 _pc_sz CRegMru::Name (void) const { static _pc_sz p_name = _T("Path"); return p_name; }
 _pc_sz CRegMru::Root (void) const {

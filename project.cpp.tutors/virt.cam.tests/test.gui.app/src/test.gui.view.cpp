@@ -90,15 +90,33 @@ err_code CPages::OnDestroy(void) {
 CView:: CView (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; ::Set_view_evt_handler(this); }
 CView::~CView (void) { ::Set_view_evt_handler(nullptr); }
 
+err_code CView::IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) {
+	_cmd_id; _flags;
+	__trace_info_3(_T("_cmd_id = %u; _flags = %s;"), _cmd_id, (_pc_sz) IMenuEvtSink::Flags_to_str(_flags));
+	return __s_ok;
+}
+
+err_code CView::IEvtMenu_OnPopup (const HMENU _h_menu, const uint32_t _n_index, const bool _b_wnd_menu) {
+	_h_menu; _n_index; _b_wnd_menu;
+	this->MruList().ApplyTo(this->Shortcut());
+	return __s_ok;
+}
+
 err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 	_msg;
 	this->m_error <<__METHOD__<<__s_ok;
-	
-	if (_msg.message == WM_RBUTTONUP && this->Shortcut().Is_valid()) {
+	if (false == this->Shortcut().Is_valid())
+		return this->Error(); // no returning error code this time;
+	if (_msg.message == WM_INITMENU) {
+		bool b_break = false;
+		b_break = !b_break;
+	}
+	if (_msg.message == WM_RBUTTONUP) {
 
-		point_t pt_ = {0};
-		::GetCursorPos(&pt_);
-		const uint32_t u_cmd = this->Shortcut().Track(this->Parent(), pt_);
+		using CCmd = ::test::app::storage::CCommand;
+		using CMruItem = ::test::app::storage::CMruItem;
+
+		const uint32_t u_cmd = this->Shortcut().Track(this->Parent(), _msg.pt);
 		switch (u_cmd) {
 			case IDC_VIEW_LOAD_HTML: {
 				using
@@ -117,12 +135,13 @@ err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 
 					if (this->m_error) this->m_error = this->m_view_1.Error();
 					else {
-						using CCmd = ::test::app::storage::CCommand;
 						CCmd cmd;
 						if (__failed(cmd << u_cmd << locator.URL()))
 							this->m_error = cmd.Error(); // HTML file open is successful and perhaps a overwriting the error is not necessary;
 						else {
-							this->MruList().AddUrl(locator.URL());
+							this->m_error << this->MruList().AddUrl(locator.URL());
+							if (false == this->Error())
+								this->m_error << this->MruList().ApplyTo(this->Shortcut());
 						}
 					}
 				}
@@ -132,6 +151,21 @@ err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 					this->m_error << this->m_view_1.Refresh();
 					if (this->m_error)
 						this->m_error = this->m_view_1.Error();
+				}
+			} break;
+			case IDC_VIEW_RECENT_FILE0: case IDC_VIEW_RECENT_FILE1: case IDC_VIEW_RECENT_FILE2: case IDC_VIEW_RECENT_FILE3: case IDC_VIEW_RECENT_FILE4:
+			case IDC_VIEW_RECENT_FILE5: case IDC_VIEW_RECENT_FILE6: case IDC_VIEW_RECENT_FILE7: case IDC_VIEW_RECENT_FILE8: case IDC_VIEW_RECENT_FILE9: {
+				
+				CMruItem* const p_item = this->MruList().Get_item(u_cmd);
+				if (p_item == nullptr)
+					return this->m_error = this->MruList().Error();
+				
+				const uint32_t u_act_tab = this->Pages().Get().Tabs().Active();
+				if (0 == u_act_tab) {
+					using CUrl = ex_ui::web::IE::urls::CUrl;
+					if (false){}
+					else if (__failed(this->m_view_1.Open(CUrl().Set_by_html(p_item->Path())))) return this->m_error = this->m_view_1.Error();
+					else if (__failed(this->MruList().Update(p_item->Timestamp().Get()))) return this->m_error = this->MruList().Error();
 				}
 			} break;
 			default:;

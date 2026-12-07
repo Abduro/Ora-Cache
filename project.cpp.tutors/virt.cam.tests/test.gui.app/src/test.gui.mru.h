@@ -4,44 +4,12 @@
 	Created by Tech_dog (ebontrop@gmail.com) on 24-Nov-2026 at 10:37:27.155, UTC+4, Batumi, Tuesday;
 	This is virtual camera test application MRU class interface declaration file;
 */
-#include "test.gui.reg.h"
+#include "test.mru.stg.h"
+#include "test.mru.time.h"
 
-namespace test { namespace app { namespace storage {
+namespace test { namespace gui { namespace MRU {
 
-	using qword_t = ::shared::sys_core::storage::qword_t;
-
-	class CTimestamp {
-	public:
-		CTimestamp (const qword_t = 0ULL); CTimestamp (const CTimestamp&); CTimestamp (CTimestamp&&); ~CTimestamp (void) = default;
-		CTimestamp (_pc_sz _p_value);
-
-		qword_t Current (void);         // sets this timestamp to current system time;
-		qword_t Get (void) const;
-		bool    Set (const qword_t);    // returns 'true' in case of value change;
-		static
-		bool    To_qword (_pc_sz _in_value, qword_t& _out_value); // converts string value to qword_t, returns 'true' on success; hexadecimal format of input value is auto-recognized;
-		bool    To_qword (_pc_sz _in_value);
-		static
-		bool    Is_hex (_pc_sz _p_value);   // checks a hex-prefix '0x';
-		static
-		bool    Is_valid (_pc_sz _p_value); // required length of a string (eaquals to 16 symbols' count), hexidecimal format is taken into account;
-		static
-		bool    Is_valid (const qword_t);
-		bool    Is_valid (void) const;
-		static
-		CString To_str (const qword_t, const bool _b_hex = true);
-		CString To_str (const bool _b_hex = true) const;
-
-		CTimestamp& operator = (const CTimestamp&);
-		CTimestamp& operator = (CTimestamp&&);
-		CTimestamp& operator <<(const qword_t _value);
-		CTimestamp& operator <<(_pc_sz _p_value);
-
-		operator const qword_t (void) const;
-
-	private:
-		qword_t  m_value;
-	};
+	using namespace ::test::app::storage;
 
 	/* this class works with URLs in the following format: file:///{the path to an HTML file, expected using slashes instead of back ones}.html;*/
 	class CMruItem {
@@ -53,7 +21,9 @@ namespace test { namespace app { namespace storage {
 
 		_pc_sz    Path (void) const;       // returns the currently set a path to HTML file; the path spec is in 'file:///...' because it is web browser requirement;
 		err_code  Path (_pc_sz _file_url); // checks input path for existance; the input argument value is expected to be in the following format: 'file:///...';
-
+		static
+		bool Is_path_exist (_pc_sz _file_url, CError&);   // checks existence of the HTML file path;
+		bool Is_path_exist (void) const;                  // checks existence of the HTML file path;
 		bool Is_path_equal (_pc_sz _file_url) const;
 
 		const
@@ -77,13 +47,17 @@ namespace test { namespace app { namespace storage {
 
 	class CMruList {
 	public:
-		 CMruList (void); CMruList (const CMruList&) = delete; CMruList (CMruList&&) = delete;
-		~CMruList (void);
+		using CMruStg = CMruStorage;
+		CMruList (void); CMruList (const CMruList&) = delete; CMruList (CMruList&&) = delete; ~CMruList (void);
 
 		err_code AddUrl (_pc_sz _p_html_path); // adds new recent item by input html file path;
 		err_code ApplyTo (HMENU const);        // updates MRU 'Recent' submenu by using its descriptor/handle;  
 
 		TError&  Error (void) const;
+
+		CMruItem*
+		const    Get_item (const dword_t _cmd_id) const; // finds an item by given command identifier, if not found nullptr is returned and error is set;
+		_pc_sz   Get_path (const dword_t _cmd_id) const; // gets HTML file path by menu item identifier; it is supposed to make it to be the most recent;
 		const
 		TMruItems& Items (void) const;
 		TMruItems& Items (void) ;
@@ -92,11 +66,18 @@ namespace test { namespace app { namespace storage {
 		err_code Save (void);
 
 		err_code Remove (_pc_sz _p_html_path);
+		err_code Update (const qword_t _prev_time); // finds an item by given timestamp and updates it to the last timestamp;
+		const
+		CMruStorage& Storage (void) const;
+		CMruStorage& Storage (void) ;
 
 	private:
 		CMruList& operator = (const CMruList&) = delete; CMruList& operator = (CMruList&&) = delete;
+		mutable
 		CError    m_error;
 		TMruItems m_items;
+		uint32_t  m_count; // how many items can be included in the list; this value is loaded from the registry but it cannot be 0 and more than n_def_max_items;
+		CMruStg   m_storage;
 	};
 
 }}}

@@ -170,9 +170,7 @@ err_code CLocator::Get_file (HWND const _h_owner) {
 	if (this->Error())
 		return this->m_error = dlg.Error();
 
-	CString cs_selected = dlg.Selected(); cs_selected.Replace(_T('\\'), _T('/'));
-
-	this->m_url = TString().Format(_T("%s%s"), (_pc_sz) CSchema::Prefix(e_url_type::e_file), (_pc_sz) cs_selected);
+	this->m_url = CUrl().Set_by_html((_pc_sz) dlg.Selected());
 
 	return this->Error();
 }
@@ -334,5 +332,32 @@ e_url_type  CSchema::ToType (_pc_sz _lp_sz_pat) {
 
 	return value;
 }
+
+#pragma endregion
+#pragma region cls::CUrl{}
+
+CUrl::CUrl (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Not is inited yet"); }
+CUrl::CUrl (_pc_sz _p_html_file_path) : CUrl() { *this <<_p_html_file_path; }
+
+TError& CUrl::Error (void) const { return this->m_error; }
+
+_pc_sz CUrl::Set_by_html (_pc_sz _p_path) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	CString cs_path(_p_path); // no trim leading or trailing white spaces here, because WinAPI accepts them and they can exist in the path;
+	if (cs_path.IsEmpty()) {
+		this->m_error <<__e_inv_arg = _T("Input file path is empty"); return (_pc_sz) this->m_url;
+	}
+	cs_path.Replace(_T('\\'), _T('/'));
+	if (e_url_type::e_file == CSchema::ToType((_pc_sz) cs_path)) {
+		this->m_url = cs_path;
+	}
+	else
+		this->m_url = TString().Format(_T("%s%s"), (_pc_sz) CSchema::Prefix(e_url_type::e_file), (_pc_sz) cs_path);
+
+	return (_pc_sz) this->m_url;
+}
+
+_pc_sz CUrl::operator <<(_pc_sz _p_html_file_path) { this->Set_by_html(_p_html_file_path); return (_pc_sz) this->m_url; }
 
 #pragma endregion

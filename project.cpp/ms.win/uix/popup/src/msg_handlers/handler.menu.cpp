@@ -7,6 +7,29 @@
 using namespace ex_ui::message::handlers;
 using namespace ex_ui::message::handlers::menu;
 
+CString IMenuEventSink::Flags_to_str (const dword_t _u_flags) {
+	_u_flags;
+	CString cs_out;
+	if (_u_flags == n_no_selected) {
+		cs_out = _T("Menu is closed, no flags"); return cs_out;
+	}
+	if (_u_flags & e_flags::e_bitmap   ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_BITMAP"); }
+	if (_u_flags & e_flags::e_checked  ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_CHECKED"); }
+	if (_u_flags & e_flags::e_disabled ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_DISABLED"); }
+	if (_u_flags & e_flags::e_grayed   ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_GRAYED"); }
+	if (_u_flags & e_flags::e_hilight  ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_HILITE"); }
+	if (_u_flags & e_flags::e_selected ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_MOUSESELECT"); }
+	if (_u_flags & e_flags::e_ownerdraw) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_OWNERDRAW"); }
+	if (_u_flags & e_flags::e_popup    ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_POPUP"); }
+	if (_u_flags & e_flags::e_window   ) { if (cs_out.IsEmpty() == false) cs_out += _T("|"); cs_out += _T("MF_SYSMENU"); }
+
+	if (cs_out.IsEmpty())
+		cs_out = _T("#NONE");
+	cs_out = TString().Format(_T("[%s]"), (_pc_sz) cs_out);
+
+	return cs_out;
+} 
+
 /////////////////////////////////////////////////////////////////////////////
 
 CHandler:: CHandler (void) : TBase(){ TBase::m_error >> __CLASS__ << __METHOD__; }
@@ -16,9 +39,10 @@ CHandler::~CHandler (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
 
-l_result   CHandler::OnCommand(uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
-	_b_handled = __s_ok;
-	l_result l_result = 0;
+l_result CHandler::OnCommand (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
+
+	_b_handled = __s_false;    // this message is not handled;
+	l_result l_result = true;  // the result is set to 'not handled' value;
 
 	Safe_Lock(TBase::m_guard);
 
@@ -29,7 +53,8 @@ l_result   CHandler::OnCommand(uint32_t, w_param _w_param, l_param _l_param, int
 
 		err_code n_result = pSink->IEvtMenu_OnCommand(_w_param, _l_param);
 		if (__s_ok == n_result) {
-			_b_handled = true;
+			l_result = 0;      // the result is set to 'handled' value;
+			_b_handled = true; // this message is handled;
 			break;
 		}
 		if (__failed (n_result)) {
@@ -38,12 +63,13 @@ l_result   CHandler::OnCommand(uint32_t, w_param _w_param, l_param _l_param, int
 		}
 	}
 
-	return  l_result;
+	return l_result;
 }
 
-l_result   CHandler::OnInit (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
-	_b_handled = __s_ok;
-	l_result l_result = 0;
+l_result CHandler::OnInit (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
+
+	_b_handled = __s_false;    // this message is not handled;
+	l_result l_result = true;  // the result is set to 'not handled' value;
 
 	Safe_Lock(TBase::m_guard);
 
@@ -54,7 +80,8 @@ l_result   CHandler::OnInit (uint32_t, w_param _w_param, l_param _l_param, int32
 
 		err_code n_result = pSink->IEvtMenu_OnInit(_w_param, _l_param);
 		if (__s_ok == n_result) {
-			_b_handled = true;
+			l_result = 0;      // the result is set to 'handled' value;
+			_b_handled = true; // this message is handled;
 			break;
 		}
 		if (__failed (n_result)) {
@@ -66,9 +93,10 @@ l_result   CHandler::OnInit (uint32_t, w_param _w_param, l_param _l_param, int32
 	return  l_result;
 }
 
-l_result   CHandler::OnPopup (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
-	_b_handled = __s_ok;
-	l_result l_result = 0;
+l_result CHandler::OnPopup (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
+
+	_b_handled = __s_false;    // this message is not handled;
+	l_result l_result = true;  // the result is set to 'not handled' value;
 
 	Safe_Lock(TBase::m_guard);
 
@@ -79,7 +107,35 @@ l_result   CHandler::OnPopup (uint32_t, w_param _w_param, l_param _l_param, int3
 
 		err_code n_result = pSink->IEvtMenu_OnPopup(_w_param, _l_param);
 		if (__s_ok == n_result) {
-			_b_handled = true;
+			l_result = 0;      // the result is set to 'handled' value;
+			_b_handled = true; // this message is handled;
+			break;
+		}
+		if (__failed (n_result)) {
+			m_error << __METHOD__ << n_result;
+			break;
+		}
+	}
+
+	return  l_result;
+}
+
+l_result CHandler::OnSelect (uint32_t, w_param _w_param, l_param _l_param, int32_t& _b_handled) {
+	
+	_b_handled = __s_false;    // this message is not handled;
+	l_result l_result = true;  // the result is set to 'not handled' value;
+
+	Safe_Lock(TBase::m_guard);
+
+	for (TMenuEvtListeners::iterator it_ = m_sinks.begin (); it_ != m_sinks.end (); ++it_) {
+		IMenuEventSink* const pSink = *it_;
+		if (0 == pSink)
+			continue;
+
+		err_code n_result = pSink->IEvtMenu_OnSelect(_w_param, _l_param);
+		if (__s_ok == n_result) {
+			l_result = 0;      // the result is set to 'handled' value;
+			_b_handled = true; // this message is handled;
 			break;
 		}
 		if (__failed (n_result)) {

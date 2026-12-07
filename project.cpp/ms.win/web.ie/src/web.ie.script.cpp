@@ -137,7 +137,19 @@ CJsBase& CJsBase::operator <<(_pc_sz _p_name) { this->Name(_p_name); return *thi
 #pragma region cls::CFunction{}
 
 CFunction::CFunction (TScriptPtr _p_script, _pc_sz _p_name) : TBase(_p_name), m_script(_p_script), m_func_id(DISPID_UNKNOWN) { TBase::m_error >>__CLASS__; }
-
+/* From Google AI:
++---------------+----------------------+--------------------------------------------------------------------------------------------------------------+
+|    VARTYPE    |  Active Union Field  | Meaning & When It Appears                                                                                    |
++---------------+----------------------+--------------------------------------------------------------------------------------------------------------+
+| VT_EMPTY (0)  | (none)               | Uninitialized / undefined: Default-constructed CComVariant, a void JS function return value, or JS undefined.|
+| VT_NULL (1)   | (none)               | Explicit null value: JavaScript returns null.                                                                |
+| VT_ERROR (10) | scode (SCODE/HRESULT)| Error code or omitted optional parameter:                                                                    |
+|               |                      | 1. Omitted optional arg in IDispatch::Invoke: Caller passes vt = VT_ERROR and scode = DISP_E_PARAMNOTFOUND;  |
+|               |                      | 2. Error value: Excel/COM formulas returning #N/A, #VALUE!, or a method returning an SCODE inside a VARIANT. |
+|VT_DISPATCH (9)| pdispVal (IDispatch*)| Holds a JS object/array/function or COM Automation object (can be nullptr when valid type but null pointer). |
+|VT_UNKNOWN (13)| punkVal (IUnknown*)  | Holds a generic non-Automation COM interface pointer (can also have punkVal == nullptr).                     |
++---------------+----------------------+--------------------------------------------------------------------------------------------------------------+
+*/
 err_code CFunction::Execute (void) {
 	TBase::m_error <<__METHOD__<<__s_ok;
 	this->m_result.Clear();
@@ -183,6 +195,9 @@ bool  CFunction::Is_valid (void) const {
 
 	return true;
 }
+const
+CParams& CFunction::Params (void) const { return this->m_params; }
+CParams& CFunction::Params (void)       { return this->m_params; }
 const
 TVariant& CFunction::Result (void) const { return this->m_result; }
 

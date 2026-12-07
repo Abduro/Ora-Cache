@@ -221,6 +221,10 @@
     <ClCompile Include="$(_src)test.gui.view.cpp" />
     <ClInclude Include="$(_src)test.gui.window.h" />
     <ClCompile Include="$(_src)test.gui.window.cpp" />
+    <ClInclude Include="$(_src)test.mru.stg.h" />
+    <ClCompile Include="$(_src)test.mru.stg.cpp" />
+    <ClInclude Include="$(_src)test.mru.time.h" />
+    <ClCompile Include="$(_src)test.mru.time.cpp" />
   </ItemGroup>
   <ItemGroup>
     <!--Manifest Include="$(Manifest)" /-->

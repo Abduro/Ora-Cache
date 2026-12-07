@@ -49,7 +49,12 @@ err_code CShortcut::Load (const uint16_t _res_id) {
 
 	// https://learn.microsoft.com/en-us/cpp/atl/reference/catlbasemodule-class ;
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-loadmenua ;
-
+	/* Google AI:
+	   When you load a menu using LoadMenu, it simply creates a standalone HMENU resource in memory—it is not attached to any window yet.
+	   Ownership is only established later when you either:
+	   • Attach it to a window's menu bar (e.g., via SetMenu or CreateWindowEx), or
+	   • Display it as a context menu by passing a target HWND to TrackPopupMenuEx.
+	*/
 	this->m_h_menu = ::LoadMenu(::ATL::_AtlBaseModule.GetResourceInstance(), p_res);
 
 	if (this->Is_valid() == false)
@@ -82,7 +87,12 @@ uint32_t CShortcut::Track (const HWND _h_owner, const point_t& _pt_screen) {
 	if (false == !!::IsWindow(_h_owner)) {
 		this->m_error <<__e_hwnd; return u_cmd_id;
 	}
-	static const uint32_t u_flags = TPM_HORIZONTAL|TPM_VERTICAL|TPM_NONOTIFY|TPM_RETURNCMD; 
+	/* Google AI:
+	   The WM_MENUSELECT (and WM_INITMENUPOPUP) message is sent to the exact window whose handle (HWND) you pass into the hwnd parameter of TrackPopupMenuEx.
+	   The return value stays the exact same: TrackPopupMenuEx will still return the selected command identifier (or 0 if canceled),
+	   and it will NOT send WM_COMMAND to the owner window.
+	*/
+	static const uint32_t u_flags = TPM_HORIZONTAL|TPM_VERTICAL/*|TPM_NONOTIFY*/|TPM_RETURNCMD; 
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-trackpopupmenuex ;
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsubmenu ;
 	u_cmd_id = ::TrackPopupMenuEx(this->Get_handle(), u_flags, _pt_screen.x, _pt_screen.y, _h_owner, nullptr);

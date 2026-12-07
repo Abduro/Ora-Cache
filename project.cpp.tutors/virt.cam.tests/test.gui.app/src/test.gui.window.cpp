@@ -163,6 +163,8 @@ err_code CAppWnd::IEvtLife_OnCreate (const w_param, const l_param) {
 	err_code n_result = __s_false;
 	::shared::Get_View().Parent() = *this;
 	::shared::Get_View().OnCreate();
+	TBase::Handlers().Menu().Subscribe(
+	&::shared::Get_View());
 
 	rect_t rc_client = {0};
 	this->GetClientRect(&rc_client);
@@ -178,7 +180,9 @@ err_code CAppWnd::IEvtLife_OnCreate (const w_param, const l_param) {
 err_code CAppWnd::IEvtLife_OnDestroy (const w_param, const l_param) {
 
 	err_code n_result = __s_false;
-	::shared::Get_View().OnDestroy();
+	TBase::Handlers().Menu().Unsubscribe(
+	&::shared::Get_View());
+	 ::shared::Get_View().OnDestroy();
 
 	return n_result;
 }

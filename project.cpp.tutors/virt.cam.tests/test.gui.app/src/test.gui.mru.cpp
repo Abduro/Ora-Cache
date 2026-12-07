@@ -5,9 +5,11 @@
 #include "test.gui.mru.h"
 #include "test.gui.res.h"
 
+using namespace ::test::gui::MRU;
+using CMruCfg = ::test::app::storage::CMruStorage::CCfg;
 using namespace ::test::app::storage;
 
-namespace test { namespace app { namespace storage { namespace _impl {
+namespace test { namespace gui { namespace MRU { namespace _impl {
 
 	class CPath_Splitter {
 	public:
@@ -297,7 +299,7 @@ namespace test { namespace app { namespace storage { namespace _impl {
 		CMruList_Helper& operator = (const CMruList_Helper&) = delete; CMruList_Helper& operator = (CMruList_Helper&&) = delete;
 		CError m_error;
 	};
-}}}} using namespace ::test::app::storage::_impl;
+}}}} using namespace ::test::gui::MRU::_impl;
 
 #pragma region cls::CMruItem{}
 
@@ -319,7 +321,9 @@ bool      CMruItem::Is_valid (void) const {
 	if (false == this->Timestamp().Is_valid()) {
 		this->m_error <<__e_inv_arg =_T("__e_inv_arg: Timestamp is invalid");
 	}
-
+	else {
+		CMruItem::Is_path_exist(this->Path(), this->m_error);
+	}
 	return this->Error() == false;
 }
 
@@ -327,12 +331,32 @@ _pc_sz    CMruItem::Path (void) const { return (_pc_sz) this->m_path; }
 err_code  CMruItem::Path (_pc_sz _file_url) {
 	this->m_error <<__METHOD__<<__s_ok;
 
+	if ( false == CMruItem::Is_path_exist(_file_url, this->m_error))
+		return this->Error();
+
+	this->m_path = _file_url;
+	return this->Error();
+}
+
+bool CMruItem::Is_path_equal (_pc_sz _file_url) const {
+	if (nullptr == _file_url) return false;
+	if (nullptr == this->Path()) return false;
+	return  0 == this->m_path.CompareNoCase(_file_url);
+}
+
+bool CMruItem::Is_path_exist (void) const {
+	this->m_error <<__METHOD__<<__s_ok;
+	return CMruItem::Is_path_exist(this->Path(), this->m_error);
+}
+
+bool CMruItem::Is_path_exist (_pc_sz _file_url, CError& _error) {
+	_file_url; _error;
 	CString cs_url(_file_url); cs_url.Trim();
 	if (cs_url.IsEmpty())
-		return this->m_error <<__e_inv_arg = p_err_path_empty;
+		return _error <<__e_inv_arg = p_err_path_empty;
 
 	if (false == CMruList_Helper::Is_file_url(cs_url))
-		return this->m_error <<__e_inv_arg = p_err_file_spec;
+		return _error <<__e_inv_arg = p_err_file_spec;
 
 	static
 	dword_t req_size = _MAX_PATH * 2; // this is initial size of allocated string buffer;
@@ -341,24 +365,16 @@ err_code  CMruItem::Path (_pc_sz _file_url) {
 	CString cs_path; t_char* p_path = cs_path.GetBuffer(req_size); // this variable is just for checking file existence by path specified, not for storing in registry;
 
 	// https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathcreatefromurlw ;
-	this->m_error << ::PathCreateFromUrl((_pc_sz) cs_url, p_path, &act_size, 0);
-	if (this->Error())
-		return this->Error();
+	_error << ::PathCreateFromUrl((_pc_sz) cs_url, p_path, &act_size, 0);
+	if (_error)
+		return false == _error;
 
 	cs_path.ReleaseBuffer();
 
 	// https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathfileexistsw ;
 	if (false == !!::PathFileExists((_pc_sz) cs_path))
-		this->m_error.Last();
-	else
-		this->m_path = cs_url;
-	return this->Error();
-}
-
-bool CMruItem::Is_path_equal (_pc_sz _file_url) const {
-	if (nullptr == _file_url) return false;
-	if (nullptr == this->Path()) return false;
-	return  0 == this->m_path.CompareNoCase(_file_url);
+		_error.Last();
+	return false == _error;
 }
 
 const
@@ -380,7 +396,7 @@ bool CMruItem::operator == (_pc_sz _p_path) const {
 #pragma endregion
 #pragma region cls::CMruList{}
 
-CMruList:: CMruList (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_not_inited: MRU list is empty"); }
+CMruList:: CMruList (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_blank: MRU list is empty"); }
 CMruList::~CMruList (void) {}
 
 err_code CMruList::AddUrl (_pc_sz _p_html_path) {
@@ -446,10 +462,8 @@ err_code CMruList::ApplyTo (HMENU const _h_menu) {
 
 		item_info.fState = MFS_ENABLED;
 
-		for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end(); ++it_) {
+		for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end() && u_counter < this->Cfg().Max_in_menu(); ++it_) {
 
-//			CString cs_label = helper.Custom_label(CString(it_->second.Path())));
-//			CString cs_label = helper.Url_to_label(CString(it_->second.Path())));
 			CString cs_label = helper.Local_to_label(CString(it_->second.Path()), u_counter + 1);
 			if (cs_label.IsEmpty())
 				continue; // no error check this time;
@@ -467,6 +481,31 @@ err_code CMruList::ApplyTo (HMENU const _h_menu) {
 }
 
 TError&  CMruList::Error (void) const { return this->m_error; }
+CMruItem*
+const    CMruList::Get_item (const dword_t _cmd_id) const {
+	_cmd_id;
+	this->m_error <<__METHOD__<<__s_ok;
+	if (_cmd_id < IDC_VIEW_RECENT_FILE0 || _cmd_id  >= IDC_VIEW_RECENT_FILE0 + this->Cfg().Max_in_list()) {
+		this->m_error <<__e_inv_arg = TString().Format(_T("The command ID = %u is out of acceptable range"), _cmd_id); return nullptr;
+	}
+	const dword_t u_delta = _cmd_id - IDC_VIEW_RECENT_FILE0;
+	TMruItems::const_iterator it_ = ::std::next(this->Items().begin(), u_delta);
+	if (it_ == this->Items().end()) {
+		this->m_error <<__e_not_expect = _T("Menu item cannot be found"); return nullptr;
+	}
+	else {
+		return (CMruItem* const)&(it_->second);
+	}
+}
+_pc_sz   CMruList::Get_path (const dword_t _cmd_id) const {
+	_cmd_id;
+	CMruItem* const p_item = this->Get_item(_cmd_id);
+	if (nullptr == p_item)
+		return nullptr;
+	else
+		return p_item->Path();
+}
+
 const
 TMruItems& CMruList::Items (void) const { return this->m_items; }
 TMruItems& CMruList::Items (void)       { return this->m_items; }
@@ -477,16 +516,19 @@ err_code CMruList::Load (void) {
 	if (this->Items().empty() == false)
 		this->Items().clear();
 
+	this->Cfg().Load(); // no check of returned result, because Load() method applies default values in case of values cannot be read from the registry;
+
 	using TSubKeys = ::shared::sys_core::storage::TSubKeys;
 	TSubKeys sub_keys;
 	if (__failed(TRegKeyEx::CSubKeys::Enum(Get_reg_router().Mru().Root(), sub_keys, this->m_error, false))) // full path of registry key is turned off;
 		return this->Error();
 
 	TRegKeyEx the_key;
+
 	CString sub_key_path;
 	CString html_path;
 
-	for (uint32_t i_ = 0; i_ < sub_keys.size(); i_++) {
+	for (uint32_t i_ = 0; i_ < sub_keys.size() && i_ < this->Cfg().Max_in_list(); i_++) {
 
 		CTimestamp stamp((_pc_sz) sub_keys.at(i_)); // the name of sub-key is actually a timestamp as a string value;
 		if (false == stamp.Is_valid())
@@ -507,7 +549,7 @@ err_code CMruList::Load (void) {
 		}
 		catch (const ::std::bad_alloc&) { this->m_error <<__e_no_memory; break; }
 
-		the_key.Close();
+		the_key.Close(); // the sub-key path changes each iteration, registry key must be closed;
 	}
 
 	return this->Error();
@@ -541,96 +583,37 @@ the_repeat_point:
 
 err_code CMruList::Save (void) {
 	this->m_error <<__METHOD__<<__s_ok;
+	return this->Error();
+}
+
+err_code CMruList::Update (const qword_t _prev_time) {
+	_prev_time;
+	this->m_error <<__METHOD__<<__s_ok;
+
+	TMruItems::iterator it_ = this->Items().find(_prev_time);
+	if (it_ == this->Items().end()) {
+		SYSTEMTIME sys_tm = {0};
+		if (__failed(CTimestamp::To_sys_time(_prev_time, this->m_error, sys_tm)))
+			return this->Error();
+		else
+			return this->m_error <<__e_inv_arg = TString().Format(_T("The timestamp '%s' is not found"), (_pc_sz) CTimestamp::To_str(sys_tm));
+	}
+	// step #0: caches the file path;
+	CString cs_path = it_->second.Path();
+
+	// step #1: recent item is found; removes the info from the registry;
+	if (__failed(this->Remove((_pc_sz) cs_path)))
+		return this->Error();
+	// step #2: removes the item from the collection;
+	this->Items().erase(it_);
+	// step #3: appends the file path to the collection;
+	this->AddUrl((_pc_sz) cs_path);
 
 	return this->Error();
 }
 
-#pragma endregion
-#pragma region cls::CTimestamp{}
-
-CTimestamp::CTimestamp (const qword_t _q_value) : m_value(_q_value) {}
-CTimestamp::CTimestamp (const CTimestamp& _src) : CTimestamp() { *this = _src; }
-CTimestamp::CTimestamp (CTimestamp&& _victim) : CTimestamp() { *this = _victim; }
-CTimestamp::CTimestamp (_pc_sz _p_value) : CTimestamp() { *this << _p_value; }
-
-qword_t CTimestamp::Current (void) {
-
-	FILETIME ft = {0};
-#if (0)
-	::GetSystemTimeAsFileTime(&ft);        // https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimeasfiletime ;
-#else
-	::GetSystemTimePreciseAsFileTime(&ft); // https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimepreciseasfiletime ;
-#endif
-	ULARGE_INTEGER uli = {0};
-	uli.LowPart   = ft.dwLowDateTime;
-	uli.HighPart  = ft.dwHighDateTime;
-	this->m_value = uli.QuadPart;
-	return this->Get();
-}
-
-qword_t CTimestamp::Get (void) const { return this->m_value; }
-bool    CTimestamp::Set (const qword_t _q_value) {
-	const bool b_changed = _q_value != this->Get(); if (b_changed) this->m_value = _q_value; return b_changed;
-}
-
-bool    CTimestamp::Is_hex (_pc_sz _p_value) {
-	CString cs_value(_p_value);
-	cs_value.Trim();
-	cs_value.MakeLower();
-	return _T("0x") == cs_value.Left(2);
-}
-
-bool    CTimestamp::Is_valid (_pc_sz _p_value) {
-	CString cs_value(_p_value);
-	cs_value.Trim();
-	cs_value.MakeLower();
-	const uint32_t u_req_len = CTimestamp::Is_hex((_pc_sz) cs_value) ? 18 : 16;
-	return u_req_len == static_cast<uint32_t>(cs_value.GetLength());
-}
-bool    CTimestamp::Is_valid (void) const { return CTimestamp::Is_valid(this->Get()); }
-bool    CTimestamp::Is_valid (const qword_t _q_value) {
-	return _q_value != 0ULL /*&& 0x7FFFFFFFFFFFFFFFULL < _q_value*/;
-}
-
-CString CTimestamp::To_str (const bool _b_hex) const { return CTimestamp::To_str(this->Get(), _b_hex); }
-CString CTimestamp::To_str (const qword_t _q_value, const bool _b_hex) {
-	_q_value; _b_hex;
-	CString cs_out = TString().Format(_b_hex ? _T("%016llX") : _T("%ULL"), _q_value);
-	cs_out.MakeLower();
-
-	if (cs_out.IsEmpty() == false && _T("0x") == cs_out.Left(2))
-		cs_out.Delete(2);
-
-	return cs_out;
-}
-
-bool    CTimestamp::To_qword (_pc_sz _in_value) {
-	return CTimestamp::To_qword(_in_value, this->m_value);
-}
-
-bool    CTimestamp::To_qword (const _pc_sz _in_value, qword_t& _out_value) {
-	_in_value; _out_value;
-
-	CString cs_in(_in_value);
-	if (cs_in.IsEmpty())
-		return false;
-	/* _wcstoui64() takes care about this;
-	cs_in.MakeLower();
-	if (_T("0x") == cs_in.Left(2))
-		cs_in.Delete(2);
-	*/
-	errno = 0;
-    wchar_t* endPtr = nullptr;
-    _out_value = ::_wcstoui64((_pc_sz) cs_in, &endPtr, 16);
-	// https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strtoui64-wcstoui64-strtoui64-l-wcstoui64-l ;
-	return (errno != ERANGE && *endPtr == _T('\0'));
-}
-
-CTimestamp& CTimestamp::operator = (const CTimestamp& _src) { *this << _src.Get(); return *this; }
-CTimestamp& CTimestamp::operator = (CTimestamp&& _victim) { *this = (const CTimestamp&)_victim; _victim.m_value = 0ULL; return *this; }
-CTimestamp& CTimestamp::operator <<(const qword_t _q_value) { this->Set(_q_value); return *this; }
-CTimestamp& CTimestamp::operator <<(_pc_sz _p_value) { this->To_qword(_p_value); return *this; }
-
-CTimestamp::operator const qword_t (void) const { return this->Get(); }
+const
+CMruStorage& CMruList::Storage (void) const { return this->m_storage; }
+CMruStorage& CMruList::Storage (void)       { return this->m_storage; }
 
 #pragma endregion

@@ -5,7 +5,6 @@
 	The is virtual camera test application  registry storage wrapper interface declaration file;
 */
 #include "test.gui.defs.h"
-#include "sys.registry.h"
 
 namespace test { namespace app { namespace storage {
 
@@ -48,14 +47,28 @@ namespace route {
 
 	class CMru {
 	public:
+		class CItems {
+		public:
+			CItems (void) = default; CItems (const CItems&) = delete; CItems (CItems&&) = delete; ~CItems (void) = default;
+
+			_pc_sz Max_in_menu (void) const; // returns a value name that contains a number of how many items to show in 'Recent' menu;
+			_pc_sz Max_in_list (void) const; // returns a value name that contains a number of how many items to save in the registry;
+
+		private:
+			CItems& operator = (const CItems&) = delete; CItems& operator = (CItems&&) = delete;
+		};
+
 		 CMru (void) = default; CMru (const CMru&) = delete; CMru (CMru&&) = delete;
 		~CMru (void) = default;
+		const
+		CItems& Items (void) const;
 
 		_pc_sz Name (void) const; // returns HTML file path registry key value name;
 		_pc_sz Root (void) const; // returns a root path of MRU registry key;
 
 	private:
 		CMru&  operator = (const CMru&) = delete; CMru& operator = (CMru&&) = delete;
+		CItems m_items;
 	};
 
 	class CRoot : public CRoot_base { typedef CRoot_base TBase;
