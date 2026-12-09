@@ -7,6 +7,20 @@
 using namespace ex_ui::message::handlers;
 using namespace ex_ui::message::handlers::menu;
 
+#pragma region i_face::IMenuEventSink{}
+
+err_code  IMenuEventSink::IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) {
+	static uint32_t u_count = 0;
+	__trace_warn_3(_T("default call: %02u; cmd_id = %04u; flags = 0x%04x;"), ++u_count, _cmd_id, _flags);
+	_cmd_id; _flags; return __s_false;
+}
+
+err_code  IMenuEventSink::IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
+	static uint32_t u_count = 0;
+	__trace_warn_3(_T("default call: %02u; ndx = %02u; flags = 0x%04x; menu = %s;"), ++u_count, _submenu_ndx, _flags, TString().__address_of(_menu_handle));
+	_submenu_ndx; _flags; _menu_handle; return __s_false;
+}
+
 CString IMenuEventSink::Flags_to_str (const dword_t _u_flags) {
 	_u_flags;
 	CString cs_out;
@@ -30,7 +44,7 @@ CString IMenuEventSink::Flags_to_str (const dword_t _u_flags) {
 	return cs_out;
 } 
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma endregion
 
 CHandler:: CHandler (void) : TBase(){ TBase::m_error >> __CLASS__ << __METHOD__; }
 CHandler:: CHandler (const CHandler& _ref) : CHandler() { *this = _ref; }
@@ -126,7 +140,10 @@ l_result CHandler::OnSelect (uint32_t, w_param _w_param, l_param _l_param, int32
 	l_result l_result = true;  // the result is set to 'not handled' value;
 
 	Safe_Lock(TBase::m_guard);
-
+#if (0)
+	static uint32_t u_count = 0;
+	__trace_info_3(_T("on select receive counter: %02u;"), ++u_count);
+#endif
 	for (TMenuEvtListeners::iterator it_ = m_sinks.begin (); it_ != m_sinks.end (); ++it_) {
 		IMenuEventSink* const pSink = *it_;
 		if (0 == pSink)

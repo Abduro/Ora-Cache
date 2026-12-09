@@ -15,9 +15,13 @@ namespace test { namespace app { namespace storage {
 		CString cs_path;
 
 		bool Is_valid (void) const { return !!this->tm_stamp && cs_path.IsEmpty() == false; }
+		MRU_data& operator = (const MRU_data& _src) {
+			this->tm_stamp = _src.tm_stamp;
+			this->cs_path  = _src.cs_path;  return *this;
+		}
 	};
 
-	typedef ::std::vector<MRU_data> TRawMruData;
+	typedef ::std::map<qword_t, MRU_data, ::std::greater<qword_t>> TMruData;
 
 	class CMruStorage {
 	public:
@@ -46,8 +50,10 @@ namespace test { namespace app { namespace storage {
 		CCfg&   Cfg (void) const;
 		CCfg&   Cfg (void) ;
 		const
-		TRawMruData& Data (void) const;
-		err_code Delete (const qword_t);
+		TMruData& Data (void) const;
+
+		err_code Delete (const qword_t); // deletes an entry by timestamp provided;
+		err_code Delete_the_last (void); // deletes the oldest item from the data cache; 'the last' means 'a data located before ::std::map::end()';
 
 		TError& Error (void) const;
 
@@ -56,8 +62,8 @@ namespace test { namespace app { namespace storage {
 
 	private:
 		CMruStorage& operator = (const CMruStorage&) = delete; CMruStorage& operator = (CMruStorage&&) = delete;
-		CError       m_error; CCfg m_cfg;
-		TRawMruData  m_data;
+		CError    m_error; CCfg m_cfg;
+		TMruData  m_data;
 	};
 
 }}}

@@ -7,6 +7,7 @@
 #include "test.gui.reg.h"
 
 using namespace ::test::app;
+using CMruList = test::gui::MRU::CMruList;
 
 #pragma region cls::CPages{}
 
@@ -90,15 +91,20 @@ err_code CPages::OnDestroy(void) {
 CView:: CView (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; ::Set_view_evt_handler(this); }
 CView::~CView (void) { ::Set_view_evt_handler(nullptr); }
 
+err_code CView::IEvtMenu_OnPopup (const HMENU _h_menu, const uint32_t _n_index, const bool _b_wnd_menu) {
+	_h_menu; _n_index; _b_wnd_menu;
+	this->MruList().ApplyTo(this->Shortcut());
+	return __s_ok;
+}
+
 err_code CView::IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) {
 	_cmd_id; _flags;
 	__trace_info_3(_T("_cmd_id = %u; _flags = %s;"), _cmd_id, (_pc_sz) IMenuEvtSink::Flags_to_str(_flags));
 	return __s_ok;
 }
 
-err_code CView::IEvtMenu_OnPopup (const HMENU _h_menu, const uint32_t _n_index, const bool _b_wnd_menu) {
-	_h_menu; _n_index; _b_wnd_menu;
-	this->MruList().ApplyTo(this->Shortcut());
+err_code CView::IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
+	_submenu_ndx; _flags; _menu_handle;
 	return __s_ok;
 }
 
@@ -114,7 +120,8 @@ err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 	if (_msg.message == WM_RBUTTONUP) {
 
 		using CCmd = ::test::app::storage::CCommand;
-		using CMruItem = ::test::app::storage::CMruItem;
+		using CMruItem = ::test::gui::MRU::CMruItem;
+		using MRU_data = ::test::app::storage::MRU_data;
 
 		const uint32_t u_cmd = this->Shortcut().Track(this->Parent(), _msg.pt);
 		switch (u_cmd) {
@@ -156,16 +163,16 @@ err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 			case IDC_VIEW_RECENT_FILE0: case IDC_VIEW_RECENT_FILE1: case IDC_VIEW_RECENT_FILE2: case IDC_VIEW_RECENT_FILE3: case IDC_VIEW_RECENT_FILE4:
 			case IDC_VIEW_RECENT_FILE5: case IDC_VIEW_RECENT_FILE6: case IDC_VIEW_RECENT_FILE7: case IDC_VIEW_RECENT_FILE8: case IDC_VIEW_RECENT_FILE9: {
 				
-				CMruItem* const p_item = this->MruList().Get_item(u_cmd);
+				const CMruItem* p_item = this->MruList().Get_item(u_cmd);
 				if (p_item == nullptr)
 					return this->m_error = this->MruList().Error();
 				
 				const uint32_t u_act_tab = this->Pages().Get().Tabs().Active();
 				if (0 == u_act_tab) {
-					using CUrl = ex_ui::web::IE::urls::CUrl;
+					using CUrl = ex_ui::web::IE::urls::CUrl; const MRU_data mru_data = *p_item; p_item = nullptr;
 					if (false){}
-					else if (__failed(this->m_view_1.Open(CUrl().Set_by_html(p_item->Path())))) return this->m_error = this->m_view_1.Error();
-					else if (__failed(this->MruList().Update(p_item->Timestamp().Get()))) return this->m_error = this->MruList().Error();
+					else if (__failed(this->m_view_1.Open(CUrl().Set_by_html(mru_data.cs_path)))) return this->m_error = this->m_view_1.Error();
+					else if (__failed(this->MruList().Update(mru_data.tm_stamp))) return this->m_error = this->MruList().Error();
 				}
 			} break;
 			default:;

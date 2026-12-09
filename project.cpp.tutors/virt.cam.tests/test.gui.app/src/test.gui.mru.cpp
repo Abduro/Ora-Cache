@@ -304,8 +304,9 @@ namespace test { namespace gui { namespace MRU { namespace _impl {
 #pragma region cls::CMruItem{}
 
 CMruItem::CMruItem (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
-CMruItem::CMruItem (const CMruItem& _src) { *this = _src; }
-CMruItem::CMruItem (CMruItem&& _victim) { *this = _victim; }
+CMruItem::CMruItem (const MRU_data& _data) : CMruItem() { *this << _data; }
+CMruItem::CMruItem (const CMruItem& _src) : CMruItem() { *this = _src; }
+CMruItem::CMruItem (CMruItem&& _victim) : CMruItem() { *this = _victim; }
 
 TError&   CMruItem::Error (void) const { return this->m_error; }
 
@@ -393,29 +394,32 @@ bool CMruItem::operator == (_pc_sz _p_path) const {
 	return  0 == this->m_path.CompareNoCase(_p_path);
 }
 
+CMruItem::operator MRU_data (void) const { return {this->Timestamp().Get(), this->m_path};}
+err_code CMruItem::operator <<(const MRU_data& mru_data) {
+	mru_data;
+	*this << mru_data.tm_stamp << mru_data.cs_path; this->Is_valid(); // sets the error object if necessary;
+	return this->Error();
+}
+
 #pragma endregion
 #pragma region cls::CMruList{}
 
-CMruList:: CMruList (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_blank: MRU list is empty"); }
+CMruList:: CMruList (void) : m_recent(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_blank: MRU list is empty"); }
 CMruList::~CMruList (void) {}
 
 err_code CMruList::AddUrl (_pc_sz _p_html_path) {
 	_p_html_path;
 	this->m_error <<__METHOD__<<__s_ok;
-	this->Remove(_p_html_path);
+	this->Remove(_p_html_path); // checks if input html path already exists in the menu item collection and removes it;
 
 	CMruItem mru_item;
 	mru_item.Timestamp().Current();
 	if (__failed(mru_item.Path(_p_html_path)))
 		return this->m_error = mru_item.Error();
 
-	CString cs_key = TString().Format(_T("%s\\%s"), Get_reg_router().Mru().Root(), (_pc_sz) mru_item.Timestamp().To_str());
-
-	TRegKeyEx reg_key;
-	if (__failed(reg_key.Open((_pc_sz) cs_key)))
-		return this->m_error = reg_key.Error();
-	if (__failed(reg_key.Value().Set((_pc_sz) cs_key, Get_reg_router().Mru().Name(), (_pc_sz)mru_item.Path())))
-		this->m_error = reg_key.Error();
+	// tries to save the timestamp and the path in the system registry; the storage checks registry entries' count itself;
+	if (__failed(this->Storage().Save({mru_item.Timestamp().Get(), mru_item.Path()})))
+		return this->m_error = this->Storage().Error();
 
 	try {
 		this->m_items.insert(::std::make_pair(mru_item.Timestamp().Get(), mru_item));
@@ -437,12 +441,12 @@ err_code CMruList::ApplyTo (HMENU const _h_menu) {
 	if (false == !!::GetMenuItemInfo(_h_menu, IDC_VIEW_RECENT_POPUP, false, &mnu_info) || nullptr == mnu_info.hSubMenu)
 		return this->m_error.Last();
 
-	HMENU h_recent = mnu_info.hSubMenu;
+	this->m_recent = mnu_info.hSubMenu;
 
 	// (1) clears the submenu items first;
-	while (::GetMenuItemCount(h_recent) > 0) {
+	while (::GetMenuItemCount(this->m_recent) > 0) {
 		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-deletemenu ;
-		if (false == !!::DeleteMenu(h_recent, 0, MF_BYPOSITION)) this->m_error.Last();
+		if (false == !!::DeleteMenu(this->m_recent, 0, MF_BYPOSITION)) this->m_error.Last();
 	}
 
 	MENUITEMINFO item_info = { sizeof(item_info) };
@@ -454,15 +458,15 @@ err_code CMruList::ApplyTo (HMENU const _h_menu) {
 		item_info.fState = MFS_DISABLED;
 		item_info.dwTypeData = _T("(None)");
 		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenuitemW ;
-		if (false == !!::InsertMenuItem(h_recent, 0, true, &item_info)) this->m_error.Last();
+		if (false == !!::InsertMenuItem(this->m_recent, 0, true, &item_info)) this->m_error.Last();
 	}
 	else {
 		uint32_t u_counter = 0;
 		CMruList_Helper helper;
 
 		item_info.fState = MFS_ENABLED;
-
-		for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end() && u_counter < this->Cfg().Max_in_menu(); ++it_) {
+	// (3) appends menu items to the 'Recent' submenu;
+		for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end() && u_counter < this->Storage().Cfg().Max_in_menu(); ++it_) {
 
 			CString cs_label = helper.Local_to_label(CString(it_->second.Path()), u_counter + 1);
 			if (cs_label.IsEmpty())
@@ -470,13 +474,13 @@ err_code CMruList::ApplyTo (HMENU const _h_menu) {
 			item_info.dwTypeData = const_cast<LPTSTR>((_pc_sz) cs_label);
 			item_info.wID = IDC_VIEW_RECENT_FILE0 + u_counter;
 
-			if (false == !!::InsertMenuItem(h_recent, static_cast<UINT>(u_counter), true, &item_info)) {
+			if (false == !!::InsertMenuItem(this->m_recent, static_cast<UINT>(u_counter), true, &item_info)) {
 				this->m_error.Last(); break;
 			}
 			u_counter += 1;
 		}
 	}
-
+	__trace_info_3(_T("The 'Recent' menu (%s) is updated;"), TString().__address_of(this->m_recent));
 	return this->Error();
 }
 
@@ -485,12 +489,20 @@ CMruItem*
 const    CMruList::Get_item (const dword_t _cmd_id) const {
 	_cmd_id;
 	this->m_error <<__METHOD__<<__s_ok;
-	if (_cmd_id < IDC_VIEW_RECENT_FILE0 || _cmd_id  >= IDC_VIEW_RECENT_FILE0 + this->Cfg().Max_in_list()) {
+	if (_cmd_id < IDC_VIEW_RECENT_FILE0 || _cmd_id  >= IDC_VIEW_RECENT_FILE0 + this->Stg().Cfg().Max_in_menu()) {
 		this->m_error <<__e_inv_arg = TString().Format(_T("The command ID = %u is out of acceptable range"), _cmd_id); return nullptr;
 	}
+	if (this->Items().empty())
+		return nullptr;
+
 	const dword_t u_delta = _cmd_id - IDC_VIEW_RECENT_FILE0;
+	const dword_t u_size  = static_cast<dword_t>(this->Items().size());
+	if ( u_delta > u_size - 1) {
+		this->m_error <<__e_inv_arg = TString().Format(_T("The index of element (%u) is out of items count (%u)"), u_delta, u_size); return nullptr;
+	}
+
 	TMruItems::const_iterator it_ = ::std::next(this->Items().begin(), u_delta);
-	if (it_ == this->Items().end()) {
+	if (it_ == this->Items().end()) { // this never occurs due to the above check for map size, but nevertheless;
 		this->m_error <<__e_not_expect = _T("Menu item cannot be found"); return nullptr;
 	}
 	else {
@@ -516,43 +528,36 @@ err_code CMruList::Load (void) {
 	if (this->Items().empty() == false)
 		this->Items().clear();
 
-	this->Cfg().Load(); // no check of returned result, because Load() method applies default values in case of values cannot be read from the registry;
+	if (__failed(this->Stg().Load()))
+		return this->m_error = this->Stg().Error();
 
-	using TSubKeys = ::shared::sys_core::storage::TSubKeys;
-	TSubKeys sub_keys;
-	if (__failed(TRegKeyEx::CSubKeys::Enum(Get_reg_router().Mru().Root(), sub_keys, this->m_error, false))) // full path of registry key is turned off;
-		return this->Error();
-
-	TRegKeyEx the_key;
-
-	CString sub_key_path;
-	CString html_path;
-
-	for (uint32_t i_ = 0; i_ < sub_keys.size() && i_ < this->Cfg().Max_in_list(); i_++) {
-
-		CTimestamp stamp((_pc_sz) sub_keys.at(i_)); // the name of sub-key is actually a timestamp as a string value;
-		if (false == stamp.Is_valid())
-			continue;
-
-		sub_key_path = TString().Format(_T("%s\\%s"), Get_reg_router().Mru().Root(), (_pc_sz) sub_keys.at(i_));
-
-		html_path = the_key.Value().GetString((_pc_sz) sub_key_path, Get_reg_router().Mru().Name());
-		if (the_key.Error()) // the error is intentionally ignored;
-			continue;
-
-		CMruItem mru_item; mru_item << stamp << html_path;
-		if (false == mru_item.Is_valid())
-			continue;
-
+	for (TMruData::const_iterator it_ = this->Stg().Data().begin(); it_ != this->Stg().Data().end(); ++it_) {
+		CMruItem mru_item(it_->second);
+		if (mru_item.Error()) {
+			this->m_error = mru_item.Error(); break; // it is useful for debug purposes;
+		}
 		try {
-			this->m_items.insert(::std::make_pair(mru_item.Timestamp().Get(), mru_item));
+			this->Items().insert(::std::make_pair(mru_item.Timestamp().Get(), mru_item));
 		}
 		catch (const ::std::bad_alloc&) { this->m_error <<__e_no_memory; break; }
-
-		the_key.Close(); // the sub-key path changes each iteration, registry key must be closed;
 	}
-
 	return this->Error();
+}
+
+CMruItem* // https://learn.microsoft.com/en-us/windows/win32/menurc/wm-menuselect ;
+const CMruList::OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
+	_submenu_ndx; _flags; _menu_handle;
+	this->m_error <<__METHOD__<<__s_ok;
+	if (_menu_handle == nullptr || IMenuEvtSink::n_no_selected == _flags) {
+		return nullptr;
+	}
+	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsubmenu ;
+	HMENU h_resent = ::GetSubMenu(reinterpret_cast<HMENU>(_menu_handle), _submenu_ndx);
+	if ( h_resent == nullptr){}
+
+	this->m_recent;
+
+	return nullptr;
 }
 
 err_code CMruList::Remove (_pc_sz _p_html_path) {
@@ -567,15 +572,13 @@ the_repeat_point:
 
 	for (TMruItems::iterator it_ = this->m_items.begin(); it_ != this->m_items.end(); ++it_) {
 		if (it_->second.Is_path_equal((_pc_sz) cs_path)) {
-			/* the key must be opened amd it can't delete itself, but it can delete a subkey by its name;*/
-			TRegKeyEx reg_key;
-			if (__failed(reg_key.Open(Get_reg_router().Mru().Root())))
-				continue;
-			if (__failed(reg_key.SubKeys().Delete((_pc_sz) it_->second.Timestamp().To_str())))
-				continue;
-			this->m_items.erase(it_); this->m_error << __s_ok = _T("The path is removed");
-		//	break; no break is here, because it is helpful to remove all duplicates;
-			goto the_repeat_point;
+
+			const MRU_data mru_data = {it_->first, it_->second.Path()};
+			this->m_items.erase(it_); // no error throw is expected here;
+
+			if (__succeeded(this->Stg().Delete(mru_data.tm_stamp)))
+				this->m_error << __s_ok = TString().Format(_T("The path is removed: %s"), (_pc_sz) mru_data.cs_path);
+			goto the_repeat_point; //	no break is here, because it is helpful to remove all duplicates;
 		}
 	}
 	return this->Error();
@@ -601,19 +604,39 @@ err_code CMruList::Update (const qword_t _prev_time) {
 	// step #0: caches the file path;
 	CString cs_path = it_->second.Path();
 
-	// step #1: recent item is found; removes the info from the registry;
+	// step #1: recent item is found; removes the info from the registry and items' collection;
 	if (__failed(this->Remove((_pc_sz) cs_path)))
 		return this->Error();
-	// step #2: removes the item from the collection;
-	this->Items().erase(it_);
-	// step #3: appends the file path to the collection;
+	
+	// step #2: appends the file path to the collection;
 	this->AddUrl((_pc_sz) cs_path);
 
 	return this->Error();
 }
-
+using CMruStg = CMruStorage;
 const
-CMruStorage& CMruList::Storage (void) const { return this->m_storage; }
-CMruStorage& CMruList::Storage (void)       { return this->m_storage; }
+CMruStorage& CMruList::Storage (void) const { return this->m_storage; } const CMruStg& CMruList::Stg (void) const { return this->m_storage; }
+CMruStorage& CMruList::Storage (void)       { return this->m_storage; }       CMruStg& CMruList::Stg (void)       { return this->m_storage; }
+
+#pragma endregion
+#pragma region cls::CMnuRecent{}
+
+CMnuRecent::CMnuRecent (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
+
+TError&  CMnuRecent::Error (void) const { return this->m_error; }
+
+err_code CMnuRecent::Set (const HMENU _h_menu) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	MENUITEMINFO mnu_info = { sizeof(mnu_info) };
+	mnu_info.fMask = MIIM_SUBMENU;
+	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmenuiteminfoW ;
+	if (false == !!::GetMenuItemInfo(_h_menu, IDC_VIEW_RECENT_POPUP, false, &mnu_info) || nullptr == mnu_info.hSubMenu)
+		return this->m_error.Last();
+
+	this->m_recent = mnu_info.hSubMenu;
+
+	return this->Error();
+}
 
 #pragma endregion

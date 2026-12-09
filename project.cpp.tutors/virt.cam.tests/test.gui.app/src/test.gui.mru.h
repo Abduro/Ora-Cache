@@ -15,6 +15,7 @@ namespace test { namespace gui { namespace MRU {
 	class CMruItem {
 	public:
 		CMruItem (void); CMruItem (const CMruItem&); CMruItem (CMruItem&&); ~CMruItem (void) = default;
+		CMruItem (const MRU_data&);
 
 		TError&   Error (void) const;
 		bool   Is_valid (void) const;      // checks the timestamp and existace of HTML file path specified;
@@ -36,6 +37,9 @@ namespace test { namespace gui { namespace MRU {
 
 		bool operator == (_pc_sz _p_path) const; // case-insensitive comparison of the input path with the path of this object; doesn't be called :(
 
+		operator MRU_data (void) const;
+		err_code operator <<(const MRU_data&);   // sets the path and timestamp values;
+
 	private:
 		mutable
 		CError     m_error;
@@ -45,12 +49,26 @@ namespace test { namespace gui { namespace MRU {
 
 	typedef ::std::map<qword_t, CMruItem, ::std::greater<qword_t>> TMruItems; // the key is a timestamp value, the map value is CMruItem (contains HTML path from the registry);
 
+	// this class does not manage the 'Recent' submenu handle, it is just a wrapper of how to deal with menu items;
+	class CMnuRecent {
+	public:
+		CMnuRecent (void); CMnuRecent (const CMnuRecent&) = delete; CMnuRecent (CMnuRecent&&) = delete; ~CMnuRecent (void) = default;
+
+		TError&  Error (void) const;
+		err_code Set (const HMENU _h_shortcut); // finds the submenu 'Recent' and cache it handle;
+
+	private:
+		CMnuRecent& operator = (const CMnuRecent&) = delete; CMnuRecent& operator = (CMnuRecent&&) = delete;
+		CError m_error;
+		HMENU  m_recent; // cached 'Recent' submenu handle;
+	};
+
 	class CMruList {
 	public:
 		using CMruStg = CMruStorage;
 		CMruList (void); CMruList (const CMruList&) = delete; CMruList (CMruList&&) = delete; ~CMruList (void);
 
-		err_code AddUrl (_pc_sz _p_html_path); // adds new recent item by input html file path;
+		err_code AddUrl (_pc_sz _p_html_path); // adds new recent item by input html file path; this action occurs on 'Load HTML...' menu item command;
 		err_code ApplyTo (HMENU const);        // updates MRU 'Recent' submenu by using its descriptor/handle;  
 
 		TError&  Error (void) const;
@@ -65,19 +83,22 @@ namespace test { namespace gui { namespace MRU {
 		err_code Load (void);
 		err_code Save (void);
 
+		CMruItem*
+		const OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle); // returns a pointer menu item on select event;
+
 		err_code Remove (_pc_sz _p_html_path);
 		err_code Update (const qword_t _prev_time); // finds an item by given timestamp and updates it to the last timestamp;
 		const
-		CMruStorage& Storage (void) const;
-		CMruStorage& Storage (void) ;
+		CMruStorage& Storage (void) const; const CMruStg& Stg (void) const;
+		CMruStorage& Storage (void) ;            CMruStg& Stg (void)      ;
 
 	private:
 		CMruList& operator = (const CMruList&) = delete; CMruList& operator = (CMruList&&) = delete;
 		mutable
 		CError    m_error;
 		TMruItems m_items;
-		uint32_t  m_count; // how many items can be included in the list; this value is loaded from the registry but it cannot be 0 and more than n_def_max_items;
 		CMruStg   m_storage;
+		HMENU     m_recent;   // cached 'Recent' submenu handle;
 	};
 
 }}}

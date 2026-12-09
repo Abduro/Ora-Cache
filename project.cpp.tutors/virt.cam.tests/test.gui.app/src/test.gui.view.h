@@ -15,7 +15,7 @@ namespace test { namespace app { using namespace ::test::draw::defs;
 
 	using CTabbed  = ex_ui::controls::sfx::tabbed::CControl;
 	using CTabPage = ex_ui::controls::sfx::tabbed::CPage;
-	using CMruList = test::app::storage::CMruList;
+	using CMruList = test::gui::MRU::CMruList;
 
 	class CPages {
 	public:
@@ -48,7 +48,10 @@ namespace test { namespace app { using namespace ::test::draw::defs;
 
 		virtual err_code IViewEvt_OnMessage (const MSG&) override final; // this callback is called by mouse hook procedure and is used for shortcut menu track;
 		virtual err_code IEvtMenu_OnPopup (const HMENU _h_menu, const uint32_t _n_index, const bool _b_wnd_menu) override final; // is for using 'Recent' menu update;
+
+		// the below method is never called due to a shortcut menu is declared as submenu of a menubar in resources of this executable;
 		virtual err_code IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) override final; // is intended for calling JavaScript functions;
+		virtual err_code IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) override final; // this works;
 
 		TError&   Error (void) const;
 		const

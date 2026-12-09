@@ -109,13 +109,8 @@ namespace ex_ui { namespace message { namespace handlers { namespace menu { // w
 				return IEvtMenu_OnSelect(u_cmd_id, u_flags);
 		}
 
-		virtual err_code  IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags) {
-			_cmd_id; _flags; return __s_false;
-		}
-
-		virtual err_code  IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
-			_submenu_ndx; _flags; _menu_handle; return __s_false;
-		}
+		virtual err_code  IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags);
+		virtual err_code  IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle);
 	};
 
 	typedef ::std::set<IMenuEventSink*> TMenuEvtListeners;

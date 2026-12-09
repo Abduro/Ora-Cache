@@ -45,8 +45,9 @@ namespace ex_ui { namespace popup {
 	};
 
 	class CWndBase : public ::ATL::CWindowImpl<CWndBase> {
-	public:         typedef ::ATL::CWindowImpl<CWndBase> TWindow;
 	public:
+		 typedef ::ATL::CWindowImpl<CWndBase> TWindow;
+
 		 CWndBase (_pc_sz _p_cls_name = nullptr);
 		 CWndBase (const CWndBase&) = delete; CWndBase (CWndBase&&) = delete;
 		~CWndBase (void);

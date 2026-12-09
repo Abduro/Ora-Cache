@@ -5,6 +5,7 @@
 	Adopted to v15 on 28-May-2018 at 9:17:50p, UTC+7, Phuket, Rawai, Monday;
 */
 #include "web.ie.host.wnd.h"
+#include "shared.dbg.h"
 
 using namespace ::ex_ui::web::IE;
 using namespace ::ex_ui::web::IE::core;
@@ -12,6 +13,93 @@ using namespace ::ex_ui::web::IE::core;
 namespace ex_ui { namespace web { namespace IE { namespace core
 {
 namespace _impl {
+	class CBrowser_Helper {
+	public:
+		 CBrowser_Helper (const HWND _h_host_wnd) : m_host_wnd(_h_host_wnd) {}
+		 CBrowser_Helper (const CBrowser_Helper&) = delete; CBrowser_Helper (CBrowser_Helper&&) = delete;
+		~CBrowser_Helper (void) {}
+
+		bool FindHost (HWND hTarget) {
+			if (nullptr == hTarget || !::IsWindow(hTarget))
+				return false;
+			// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getancestor ;
+			for (HWND hWalk = hTarget; hWalk != nullptr; hWalk = ::GetAncestor(hWalk, GA_PARENT)) {
+				if (this->m_host_wnd == hWalk)
+					return true;
+			}
+			return false;
+		}
+
+		bool FindServer (HWND& _h_srv_wnd) {
+			// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumchildwindows ;
+			return !!::EnumChildWindows(m_host_wnd, CBrowser_Helper::EnumChildren, (LPARAM)&_h_srv_wnd);
+		}
+		// https://docs.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms633493(v=vs.85) ;
+		static bool_t __stdcall EnumChildren (HWND hwndChild, LPARAM lParam) {
+			hwndChild; lParam;
+			static _pc_sz lp_sz_cls[] = { _T("Shell Embedding"), _T("Shell DocObject View"), _T("Internet Explorer_Server")};
+
+			if (lParam) {
+				HWND* p_wnd = reinterpret_cast<HWND*>(lParam);
+				if ( p_wnd )
+				    *p_wnd = hwndChild;
+			}
+
+			bool_t  b_result = false;
+			wchar_t w_buffer[32] = {0};
+			// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclassnamew ;
+			const INT n_result = ::GetClassNameW(hwndChild, w_buffer, _countof(w_buffer));
+			if (0 != n_result) {
+				b_result = true;
+			}
+			return b_result;
+		}
+	private:
+		CBrowser_Helper& operator = (const CBrowser_Helper&) = delete; CBrowser_Helper& operator = (CBrowser_Helper&&) = delete;
+		CWindow m_host_wnd;
+	};
+
+	class CMouse_Helper {
+	public:
+		CMouse_Helper (void){} CMouse_Helper (const CMouse_Helper&) = delete; CMouse_Helper (CMouse_Helper&&) = delete; ~CMouse_Helper (void) = default;
+		CString Msg_to_str (const dword_t _msg) {
+			CString cs_out;
+			if (_msg == WM_MOUSEMOVE    ) cs_out = _T("WM_MOUSEMOVE");     if (_msg == WM_RBUTTONUP    ) cs_out = _T("WM_RBUTTONUP");     if (_msg == WM_MOUSEWHEEL   ) cs_out = _T("WM_MOUSEWHEEL");
+			if (_msg == WM_LBUTTONDOWN  ) cs_out = _T("WM_LBUTTONDOWN");   if (_msg == WM_RBUTTONDBLCLK) cs_out = _T("WM_RBUTTONDBLCLK"); if (_msg == WM_XBUTTONDOWN  ) cs_out = _T("WM_XBUTTONDOWN");
+			if (_msg == WM_LBUTTONUP    ) cs_out = _T("WM_LBUTTONUP");     if (_msg == WM_MBUTTONDOWN  ) cs_out = _T("WM_MBUTTONDOWN");   if (_msg == WM_XBUTTONUP    ) cs_out = _T("WM_XBUTTONUP");
+			if (_msg == WM_LBUTTONDBLCLK) cs_out = _T("WM_LBUTTONDBLCLK"); if (_msg == WM_MBUTTONUP    ) cs_out = _T("WM_MBUTTONUP");     if (_msg == WM_XBUTTONDBLCLK) cs_out = _T("WM_XBUTTONDBLCLK");
+			if (_msg == WM_RBUTTONDOWN  ) cs_out = _T("WM_RBUTTONDOWN");   if (_msg == WM_MBUTTONDBLCLK) cs_out = _T("WM_MBUTTONDBLCLK"); if (_msg == WM_MOUSEHWHEEL  ) cs_out = _T("WM_MOUSEHWHEEL");
+			cs_out = TString().Format(_T("%s (%u)"), (_pc_sz) cs_out, _msg);
+			return cs_out;
+		}
+	private:
+		CMouse_Helper& operator = (const CMouse_Helper&) = delete; CMouse_Helper& operator = (CMouse_Helper&&) = delete;
+	};
+
+	class CWnd_Ext {
+	public:
+		CWnd_Ext (void) {} CWnd_Ext (const CWnd_Ext&) = delete; CWnd_Ext (CWnd_Ext&&) = delete; ~CWnd_Ext (void) = default;
+		CWnd_Ext (const HWND _target);
+
+		void SetBrowserChildrenVisible(HWND hAxHost, BOOL bShow)
+		{
+			int nCmdShow = bShow ? SW_SHOW : SW_HIDE;
+			::ShowWindow(hAxHost, nCmdShow);
+			::EnumChildWindows(
+				hAxHost,
+				[](HWND hChild, LPARAM lParam) -> BOOL
+				{
+					::ShowWindow(hChild, static_cast<int>(lParam));
+					return TRUE; // continue enumerating all descendants
+				},
+				static_cast<LPARAM>(nCmdShow)
+			);
+		}
+	private:
+		CWnd_Ext& operator = (const CWnd_Ext&) = delete; CWnd_Ext& operator = (CWnd_Ext&&) = delete;
+		CWindow  m_target;
+	};
+
 	HHOOK&  GetKeyboardHook_Ref (void)
 	{
 		static HHOOK m_msg_filter = 0;
@@ -122,21 +210,36 @@ namespace _impl {
 
 			if (!pMouseData || m_cache.empty())
 				return this->Error();
-
+			/* the key is the always the host window, because it subscribes to mouse hook itself on create event;
+			   targeted window handle:
+			   (1) if JavaScript function is executed on mouse event, the window handle is 'Internet Explorer_Server' the most child window;
+			   (2) otherwise, it is the handle of the window which owns the shortcut menu, i.e. it is the app window, the handle is set to TrackPopupMenuEx()
+			       or a window (system) menu is in use; in such case WM_MENUSELECT message is sent to the app window;
+			*/
 			for (TCache::iterator it_ = m_cache.begin(); it_ != m_cache.end(); ++it_) {
 
-				HWND const hWnd = it_->first; // the window handle that subscribes to mouse hook; that is the CAxWindow (the host) window handle; it is the key in subscribers' map;
-				// pMouseData->hwnd - this is the window handle which is the owner of shortcut menu being tracked;
-			//	if (!::IsChild(hWnd, pMouseData->hwnd))
-			//		continue;
-				hWnd;
+				if (false == !!::IsWindowVisible(pMouseData->hwnd))
+					continue;
+
+				HWND const wnd_host = it_->first; // the window handle that subscribes to mouse hook; that is the CAxWindow (the host) window handle; it is the key in subscribers' map;
+				if (false == !!::IsWindowVisible(wnd_host))
+					continue;
+
+			//	__trace_info_3(_T("the host = %s, menu owner = %s"), TString().__address_of(wnd_host), TString().__address_of(pMouseData->hwnd));
+			//	// finds the browser control window;
+				const bool b_filter[] = {
+					CBrowser_Helper(wnd_host).FindServer(pMouseData->hwnd),
+					CBrowser_Helper(wnd_host).FindHost(pMouseData->hwnd)
+				};
+				if (b_filter[0] == false && // web control of the host does not handle mouse events;
+					b_filter[1] == false)   // current host window is not a parent of the target winow;
+					continue;
+				__trace_info_3(_T("the host = %s, message: %s"), TString().__address_of(wnd_host), (_pc_sz) CMouse_Helper().Msg_to_str(dwMessage));
+
 				IWbEvtHandler* const handler_ = it_->second;
 				if (!handler_)
 					break;
-				MSG msg  = {0};
-				msg.hwnd = pMouseData->hwnd;
-				msg.message = dwMessage;
-				msg.pt   = pMouseData->pt;
+				MSG msg  = {pMouseData->hwnd, dwMessage, 0, 0, 0, pMouseData->pt};
 				this->m_error << handler_->WbEvt_OnMouseMessage(msg);
 				if (this->m_error == __s_ok)
 					break; // marks the input message is handled;
@@ -230,48 +333,23 @@ namespace _impl {
 			return ::CallNextHookEx(hHook, nCode, wParam, lParam);
 
 		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-mousehookstruct ;
+		// https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-nchittest ;
 		PMOUSEHOOKSTRUCT pMsg =  reinterpret_cast<PMOUSEHOOKSTRUCT>(lParam);
-		if ( pMsg && (WM_MOUSEMOVE != wParam)) // there is no interest of mouse movement over HTML document content;
-		{
-			MouseHandler_GetCacheObject().Handle(pMsg, (DWORD)wParam);
+		if (pMsg) {
+		/* https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-windowfrompoint ;
+		   The WindowFromPoint function does not retrieve a handle to a hidden or disabled window, even if the point is within the window.
+		   An application should use the ChildWindowFromPoint function for a nonrestrictive search.
+		*/
+			HWND hTarget = ::WindowFromPoint(pMsg->pt);
+			if ((WM_MOUSEFIRST < wParam && wParam <= WM_MOUSELAST) && // there is no interest of mouse movement over HTML document content;
+				hTarget != nullptr)
+			{
+				pMsg->hwnd = hTarget;
+				MouseHandler_GetCacheObject().Handle(pMsg, (DWORD)wParam);
+			}
 		}
 		return ::CallNextHookEx(hHook, nCode, wParam, lParam);
 	}
-
-	class CWebBrowser_Helper {
-	public:
-		 CWebBrowser_Helper (const HWND _h_browser_wnd) : m_browser(_h_browser_wnd) {}
-		 CWebBrowser_Helper (const CWebBrowser_Helper&) = delete; CWebBrowser_Helper (CWebBrowser_Helper&&) = delete;
-		~CWebBrowser_Helper (void) {}
-
-		err_code FindServer (HWND& _h_srv_wnd) {
-			// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumchildwindows ;
-			const bool_t b_result = ::EnumChildWindows(m_browser, CWebBrowser_Helper::EnumChildren, (LPARAM)&_h_srv_wnd); b_result;
-			return __s_ok;
-		}
-		// https://docs.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms633493(v=vs.85) ;
-		static bool_t __stdcall EnumChildren (HWND hwndChild, LPARAM lParam) {
-			hwndChild; lParam;
-			static _pc_sz lp_sz_cls[] = { _T("Shell Embedding"), _T("Shell DocObject View"), _T("Internet Explorer_Server")};
-
-			if (lParam) {
-				HWND* p_wnd = reinterpret_cast<HWND*>(lParam);
-				if ( p_wnd )
-					*p_wnd = hwndChild;
-			}
-
-			bool_t  b_result = false;
-			wchar_t w_buffer[32] = {0};
-			// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclassnamew ;
-			const INT n_result = ::GetClassNameW(hwndChild, w_buffer, _countof(w_buffer));
-			if (0 != n_result) {
-				b_result = true;
-			}
-			return b_result;
-		}
-	private:
-		CWindow m_browser;
-	};
 
 	class CGuid_Wrap {
 	public:
@@ -549,10 +627,12 @@ err_code CBrowserHost::SetBackColor (const COLORREF _clr) {
 	_clr;
 	this->m_error <<__METHOD__<<__s_ok;
 
-	CWebBrowser_Helper helper(*this);
+	CBrowser_Helper helper(*this);
 	HWND hwnd_server = nullptr;
 
-	this->m_error << helper.FindServer(hwnd_server);
+	if (false == helper.FindServer(hwnd_server))
+		return this->Error();
+
 	if (nullptr != hwnd_server && ::IsWindow(hwnd_server)) {
 		// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setclasslongptrw ;
 		HBRUSH brush = ::CreateSolidBrush(_clr);

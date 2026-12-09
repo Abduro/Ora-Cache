@@ -4,6 +4,7 @@
 */
 #include "test.mru.stg.h"
 #include "test.mru.time.h"
+#include <iterator>
 
 using namespace ::test::app::storage;
 using namespace ::test::gui::MRU;
@@ -51,6 +52,9 @@ const
 CMruCfg& CMruStorage::Cfg (void) const { return this->m_cfg; }
 CMruCfg& CMruStorage::Cfg (void)       { return this->m_cfg; }
 
+const
+TMruData& CMruStorage::Data (void) const { return this->m_data; }
+
 err_code CMruStorage::Delete (const qword_t _stamp) {
 	_stamp;
 	this->m_error >>__METHOD__<<__s_ok;
@@ -67,12 +71,30 @@ err_code CMruStorage::Delete (const qword_t _stamp) {
 	return this->Error();
 }
 
+err_code CMruStorage::Delete_the_last (void) {
+	this->m_error >>__METHOD__<<__s_ok;
+	if (this->Data().empty())
+		return this->Error(); // no error handling;
+	/* Okay, that's cool:  auto itLast = ::std::prev(m_items.end()); can it throw an exception?
+	   Google AI: No—::std::prev(m_items.end()) will never throw an exception.
+	   • No Memory Allocation: It only decrements an internal red-black tree node pointer (--it), allocating zero memory.
+	   • No Exceptions in std::map Iterators: m_items.end() and std::map::iterator::operator--() are guaranteed noexcept by the C++ standard.
+	*/
+	TMruData::iterator the_last = ::std::prev(this->m_data.end());
+	this->Delete(the_last->first); // no error handling, possibly the registry does not have specified key;
+	this->m_data.erase(the_last);
+
+	return this->Error();
+}
+
 TError&  CMruStorage::Error (void) const { return this->m_error; }
 
 err_code CMruStorage::Load (void) {
 	this->m_error >>__METHOD__<<__s_ok;
 	if (this->m_data.empty() == false)
 		this->m_data.clear();
+
+	this->Cfg().Load(); // no check of returned result, because Load() method applies default values in case of values cannot be read from the registry;
 
 	using TSubKeys = ::shared::sys_core::storage::TSubKeys;
 	TSubKeys sub_keys;
@@ -103,7 +125,7 @@ err_code CMruStorage::Load (void) {
 			continue;
 
 		try {
-			this->m_data.push_back(mru_data);
+			this->m_data.insert(::std::make_pair(mru_data.tm_stamp, mru_data));
 		}
 		catch (const ::std::bad_alloc&) { this->m_error <<__e_no_memory; break; }
 
@@ -124,6 +146,9 @@ err_code CMruStorage::Save (const MRU_data& mru_data) {
 	if (__failed(reg_key.Open((_pc_sz) cs_key))) return this->m_error = reg_key.Error();
 	if (__failed(reg_key.Value().Set((_pc_sz) cs_key, Get_reg_router().Mru().Name(), (_pc_sz)mru_data.cs_path)))
 		this->m_error = reg_key.Error();
+
+	if (this->Data().size() == this->Cfg().Max_in_list())
+		this->Delete_the_last();
 	
 	return this->Error();
 }
