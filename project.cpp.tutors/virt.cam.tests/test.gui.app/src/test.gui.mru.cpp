@@ -404,7 +404,7 @@ err_code CMruItem::operator <<(const MRU_data& mru_data) {
 #pragma endregion
 #pragma region cls::CMruList{}
 
-CMruList:: CMruList (void) : m_recent(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_blank: MRU list is empty"); }
+CMruList:: CMruList (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited = _T("__e_blank: MRU list is empty"); }
 CMruList::~CMruList (void) {}
 
 err_code CMruList::AddUrl (_pc_sz _p_html_path) {
@@ -432,53 +432,32 @@ err_code CMruList::AddUrl (_pc_sz _p_html_path) {
 err_code CMruList::ApplyTo (HMENU const _h_menu) {
 	_h_menu;
 	this->m_error <<__METHOD__<<__s_ok;
-	if (false == !!::IsMenu(_h_menu))
-		return this->m_error <<__e_inv_arg = _T("Input menu handle is invalid");
 
-	MENUITEMINFO mnu_info = { sizeof(mnu_info) };
-	mnu_info.fMask = MIIM_SUBMENU;
-	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmenuiteminfoW ;
-	if (false == !!::GetMenuItemInfo(_h_menu, IDC_VIEW_RECENT_POPUP, false, &mnu_info) || nullptr == mnu_info.hSubMenu)
-		return this->m_error.Last();
+	if (this->Menu().Is_valid() == false)
+		if (__failed(this->Menu().Set(_h_menu)))
+			return this->m_error = this->Menu().Error();
 
-	this->m_recent = mnu_info.hSubMenu;
+	if (__failed(this->Menu().Clear())) // default menu item is inserted: 'No Recent Files' and disabled state;
+		return this->m_error = this->Menu().Error();
 
-	// (1) clears the submenu items first;
-	while (::GetMenuItemCount(this->m_recent) > 0) {
-		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-deletemenu ;
-		if (false == !!::DeleteMenu(this->m_recent, 0, MF_BYPOSITION)) this->m_error.Last();
-	}
+	if (this->m_items.empty())
+		return this->Error();
 
-	MENUITEMINFO item_info = { sizeof(item_info) };
-	item_info.fMask = MIIM_STRING | MIIM_STATE | MIIM_ID | MIIM_FTYPE;
-	item_info.fType = MFT_STRING;
+	uint32_t u_counter = 0;
+	CMruList_Helper helper;
 
-	// (2) checks what MRU items are available to be included to MRU submenu;
-	if (this->m_items.size() == 0) {
-		item_info.fState = MFS_DISABLED;
-		item_info.dwTypeData = _T("(None)");
-		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenuitemW ;
-		if (false == !!::InsertMenuItem(this->m_recent, 0, true, &item_info)) this->m_error.Last();
-	}
-	else {
-		uint32_t u_counter = 0;
-		CMruList_Helper helper;
+	for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end() && u_counter < this->Storage().Cfg().Max_in_menu(); ++it_) {
 
-		item_info.fState = MFS_ENABLED;
-	// (3) appends menu items to the 'Recent' submenu;
-		for (TMruItems::const_iterator it_ = this->Items().begin(); it_ != this->Items().end() && u_counter < this->Storage().Cfg().Max_in_menu(); ++it_) {
+		CString cs_label = helper.Local_to_label(CString(it_->second.Path()), u_counter + 1);
+		if (cs_label.IsEmpty())
+			continue; // no error check this time;
+		item_info.dwTypeData = const_cast<LPTSTR>((_pc_sz) cs_label);
+		item_info.wID = IDC_VIEW_RECENT_FILE0 + u_counter;
 
-			CString cs_label = helper.Local_to_label(CString(it_->second.Path()), u_counter + 1);
-			if (cs_label.IsEmpty())
-				continue; // no error check this time;
-			item_info.dwTypeData = const_cast<LPTSTR>((_pc_sz) cs_label);
-			item_info.wID = IDC_VIEW_RECENT_FILE0 + u_counter;
-
-			if (false == !!::InsertMenuItem(this->m_recent, static_cast<UINT>(u_counter), true, &item_info)) {
-				this->m_error.Last(); break;
-			}
-			u_counter += 1;
+		if (false == !!::InsertMenuItem(this->m_recent, static_cast<UINT>(u_counter), true, &item_info)) {
+			this->m_error.Last(); break;
 		}
+		u_counter += 1;
 	}
 	__trace_info_3(_T("The 'Recent' menu (%s) is updated;"), TString().__address_of(this->m_recent));
 	return this->Error();
@@ -543,6 +522,9 @@ err_code CMruList::Load (void) {
 	}
 	return this->Error();
 }
+const
+CMnuRecent& CMruList::Menu (void) const { return this->m_recent; }
+CMnuRecent& CMruList::Menu (void)       { return this->m_recent; }
 
 CMruItem* // https://learn.microsoft.com/en-us/windows/win32/menurc/wm-menuselect ;
 const CMruList::OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
@@ -619,11 +601,90 @@ CMruStorage& CMruList::Storage (void) const { return this->m_storage; } const CM
 CMruStorage& CMruList::Storage (void)       { return this->m_storage; }       CMruStg& CMruList::Stg (void)       { return this->m_storage; }
 
 #pragma endregion
+
+namespace test { namespace gui { namespace MRU { namespace _impl {
+
+	class CItemInfo : public MENUITEMINFO { typedef MENUITEMINFO TBase;
+	public:
+		CItemInfo (const bool _b_disabled = true) : TBase{0}{ TBase::cbSize = sizeof(TBase); this->Init_props(_b_disabled); }
+		CItemInfo (const CItemInfo&) = delete; CItemInfo (CItemInfo&&) = delete; ~CItemInfo (void) = default;
+
+		void Init_props (const bool _b_disabled) {
+			TBase::fMask  = MIIM_STRING | MIIM_STATE | MIIM_ID | MIIM_FTYPE;
+			TBase::fType  = MFT_STRING;
+			TBase::fState = _b_disabled ? MFS_DISABLED : MFS_ENABLED;
+		}
+
+		void Enable (const bool _yes_or_no) {
+			TBase::fState = _yes_or_no ? MFS_ENABLED : MFS_DISABLED;
+		}
+
+		void Text (_pc_sz _p_text) { TBase::dwTypeData = const_cast<t_char*>(_p_text); }
+
+		CItemInfo& operator <<(const bool _b_enabled) { this->Enable(_b_enabled); return *this; }
+		CItemInfo& operator <<(_pc_sz _p_text) { this->Text(_p_text); return *this; }
+
+		operator TBase* (void) const { return (TBase*)this; }
+	private:
+		CItemInfo& operator = (const CItemInfo&) = delete; CItemInfo& operator = (CItemInfo&&) = delete;
+	};
+
+}}}}
+
 #pragma region cls::CMnuRecent{}
 
 CMnuRecent::CMnuRecent (void) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; }
 
+err_code CMnuRecent::Append (const uint32_t _cmd_id, _pc_sz _p_text) {
+	_cmd_id; _p_text;
+	this->m_error <<__METHOD__<<__s_ok;
+	if (this->Is_valid() == false) // if there is no cached submenu handle or it is invalid, the error object is already set;
+		return this->Error();
+
+	uint32_t u_counter = 0;
+	CMruList_Helper helper;
+
+	CItemInfo itm_info; itm_info << _cmd_id << _p_text;
+
+	if (false == !!::InsertMenuItem(this->m_recent, 0, true, &itm_info))
+		this->m_error.Last();
+
+	return this->Error();
+}
+
+err_code CMnuRecent::Clear (void) {
+	this->m_error <<__METHOD__<<__s_ok;
+
+	while (true == !!this->Count()) {
+		// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-deletemenu ;
+		if (false == !!::DeleteMenu(this->m_recent, 0, MF_BYPOSITION)) this->m_error.Last();
+	}
+	// inserts the default menu item;
+	CItemInfo itm_info(); itm_info() << false << _T("No Recent Files");
+	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-insertmenuitemW ;
+	if (false == !!::InsertMenuItem(this->m_recent, 0, true, &itm_info))
+		this->m_error.Last();
+
+	return this->Error();
+}
+
+uint32_t CMnuRecent::Count (void) const {
+	if (this->Is_valid() == false)
+		return 0;
+	else
+		return static_cast<uint32_t>(::GetMenuItemCount(this->m_recent));
+}
+
 TError&  CMnuRecent::Error (void) const { return this->m_error; }
+
+bool  CMnuRecent::Is_valid (void) const {
+	this->m_error <<__METHOD__<<__s_ok;
+	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-ismenu ;
+	if (false){}
+	else if (this->m_recent == nullptr) this->m_error <<__e_inv_arg = _T("'Recent' submenu handle is not set;");
+	else if (false == !!::IsMenu(this->m_recent)) this->m_error <<__e_inv_arg = _T("'Recent' submenu handle is invalid");
+	return false == this->Error();
+}
 
 err_code CMnuRecent::Set (const HMENU _h_menu) {
 	this->m_error <<__METHOD__<<__s_ok;

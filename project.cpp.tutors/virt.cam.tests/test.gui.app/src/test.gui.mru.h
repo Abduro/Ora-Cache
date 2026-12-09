@@ -54,11 +54,18 @@ namespace test { namespace gui { namespace MRU {
 	public:
 		CMnuRecent (void); CMnuRecent (const CMnuRecent&) = delete; CMnuRecent (CMnuRecent&&) = delete; ~CMnuRecent (void) = default;
 
+		err_code Append(const uint32_t _cmd_id, _pc_sz _p_text); // appends new menu item to recent submenu;
+		err_code Clear (void);              // deletes all items from the submenu and inserts default disabled menu item 'No items';
+		uint32_t Count (void) const;        // returns how many items are contaimed in recent submenu;
 		TError&  Error (void) const;
-		err_code Set (const HMENU _h_shortcut); // finds the submenu 'Recent' and cache it handle;
+		bool  Is_valid (void) const;        // checks cached submenu handle; error object is set in case of failure;
+
+		// if recent menu handle is already cached, this method replaces it by new one or the same, a caller should check a validity of this object before applying a new menu handle;
+		err_code Set (const HMENU _h_menu); // finds the submenu 'Recent' and caches its handle;
 
 	private:
 		CMnuRecent& operator = (const CMnuRecent&) = delete; CMnuRecent& operator = (CMnuRecent&&) = delete;
+		mutable
 		CError m_error;
 		HMENU  m_recent; // cached 'Recent' submenu handle;
 	};
@@ -82,6 +89,9 @@ namespace test { namespace gui { namespace MRU {
 
 		err_code Load (void);
 		err_code Save (void);
+		const
+		CMnuRecent& Menu (void) const;
+		CMnuRecent& Menu (void) ;
 
 		CMruItem*
 		const OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle); // returns a pointer menu item on select event;
@@ -95,10 +105,10 @@ namespace test { namespace gui { namespace MRU {
 	private:
 		CMruList& operator = (const CMruList&) = delete; CMruList& operator = (CMruList&&) = delete;
 		mutable
-		CError    m_error;
-		TMruItems m_items;
-		CMruStg   m_storage;
-		HMENU     m_recent;   // cached 'Recent' submenu handle;
+		CError     m_error;
+		TMruItems  m_items;
+		CMruStg    m_storage;
+		CMnuRecent m_recent;   // cached 'Recent' submenu handle wrapper;
 	};
 
 }}}
