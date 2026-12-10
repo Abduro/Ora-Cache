@@ -284,6 +284,7 @@ err_code CPersistent::Save (void) {
 	if (false == (*this)())
 		return TBase::m_error << __e_pointer = p_err_ptr;
 
+	if (__failed(this->Tabs().Save())) return TBase::m_error = this->Tabs().Error();
 	return TBase::Error();
 }
 const

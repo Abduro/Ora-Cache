@@ -87,6 +87,9 @@ err_code  CControl::Destroy(void) {
 	if (false == _wnd_ref(m_wnd_ptr).IsWindow())
 		return this->m_error << __e_hwnd;
 
+	using CPersistent = ex_ui::controls::tabbed::CPersistent;
+	CPersistent pers; pers << this; pers.Save();
+
 	// before destroying the main window of this tabbed control it is necessary to destroy internal window of each tab page;
 	for (int16_t i_ = 0; i_ < this->Tabs().Count(); i_++) {
 		CTab& tab = this->Tabs().Tab(i_);
