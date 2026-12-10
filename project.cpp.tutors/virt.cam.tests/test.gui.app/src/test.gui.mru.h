@@ -4,6 +4,7 @@
 	Created by Tech_dog (ebontrop@gmail.com) on 24-Nov-2026 at 10:37:27.155, UTC+4, Batumi, Tuesday;
 	This is virtual camera test application MRU class interface declaration file;
 */
+#include "test.mru.menu.h"
 #include "test.mru.stg.h"
 #include "test.mru.time.h"
 
@@ -49,27 +50,6 @@ namespace test { namespace gui { namespace MRU {
 
 	typedef ::std::map<qword_t, CMruItem, ::std::greater<qword_t>> TMruItems; // the key is a timestamp value, the map value is CMruItem (contains HTML path from the registry);
 
-	// this class does not manage the 'Recent' submenu handle, it is just a wrapper of how to deal with menu items;
-	class CMnuRecent {
-	public:
-		CMnuRecent (void); CMnuRecent (const CMnuRecent&) = delete; CMnuRecent (CMnuRecent&&) = delete; ~CMnuRecent (void) = default;
-
-		err_code Append(const uint32_t _cmd_id, _pc_sz _p_text); // appends new menu item to recent submenu;
-		err_code Clear (void);              // deletes all items from the submenu and inserts default disabled menu item 'No items';
-		uint32_t Count (void) const;        // returns how many items are contaimed in recent submenu;
-		TError&  Error (void) const;
-		bool  Is_valid (void) const;        // checks cached submenu handle; error object is set in case of failure;
-
-		// if recent menu handle is already cached, this method replaces it by new one or the same, a caller should check a validity of this object before applying a new menu handle;
-		err_code Set (const HMENU _h_menu); // finds the submenu 'Recent' and caches its handle;
-
-	private:
-		CMnuRecent& operator = (const CMnuRecent&) = delete; CMnuRecent& operator = (CMnuRecent&&) = delete;
-		mutable
-		CError m_error;
-		HMENU  m_recent; // cached 'Recent' submenu handle;
-	};
-
 	class CMruList {
 	public:
 		using CMruStg = CMruStorage;
@@ -78,6 +58,7 @@ namespace test { namespace gui { namespace MRU {
 		err_code AddUrl (_pc_sz _p_html_path); // adds new recent item by input html file path; this action occurs on 'Load HTML...' menu item command;
 		err_code ApplyTo (HMENU const);        // updates MRU 'Recent' submenu by using its descriptor/handle;  
 
+		err_code Clear (void);  // removes all MRU items from menu and registry storage;
 		TError&  Error (void) const;
 
 		CMruItem*

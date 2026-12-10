@@ -105,6 +105,13 @@ err_code CView::IEvtMenu_OnSelect (const uint32_t _cmd_id, const uint32_t _flags
 
 err_code CView::IEvtMenu_OnSelect (const uint32_t _submenu_ndx, const uint32_t _flags, void* const _menu_handle) {
 	_submenu_ndx; _flags; _menu_handle;
+	using CMruItem = ::test::gui::MRU::CMruItem;
+
+	CMruItem* p_mru_item = this->MruList().OnSelect(_submenu_ndx, _flags, _menu_handle);
+	if (p_mru_item == nullptr) {
+		if (this->MruList().Error()) this->m_error = this->MruList().Error();
+	}
+
 	return __s_ok;
 }
 
@@ -174,6 +181,10 @@ err_code CView::IViewEvt_OnMessage (const MSG& _msg) {
 					else if (__failed(this->m_view_1.Open(CUrl().Set_by_html(mru_data.cs_path)))) return this->m_error = this->m_view_1.Error();
 					else if (__failed(this->MruList().Update(mru_data.tm_stamp))) return this->m_error = this->MruList().Error();
 				}
+			} break;
+			case IDC_VIEW_RECENT_CLEAR: {
+				if (__failed(this->MruList().Clear()))
+					this->m_error = this->MruList().Error();
 			} break;
 			default:;
 		}

@@ -30,6 +30,7 @@
 #define IDC_VIEW_RECENT_FILE7 125
 #define IDC_VIEW_RECENT_FILE8 126
 #define IDC_VIEW_RECENT_FILE9 127
+#define IDC_VIEW_RECENT_CLEAR 128
 
 #pragma endregion
 

@@ -38,6 +38,7 @@
 	<PropertyGroup>
 		<_iface>interface\</_iface>
 		<_src>src\</_src>
+		<_mru>$(_src)MRU\</_mru>
 		<_res>$(_src)resources\</_res>
 		<_ico>$(_res)Icons\</_ico>
 	</PropertyGroup>
@@ -60,7 +61,7 @@
 	</PropertyGroup>
 	<PropertyGroup>
 		<externals>$(i_2d);$(i_clr);$(i_compl);$(i_ctrl);$(i_handlers);$(i_popup);$(i_named);$(i_tabs);$(i_theme);$(i_wtl);$(i_zbuf);$(Test_1_res)</externals>
-		<internals>$(_iface);$(_src);$(_res);$(_ico)</internals>
+		<internals>$(_iface);$(_src);$(_mru);$(_res);$(_ico)</internals>
 		<IncludePath>$(externals);$(_0);$(_1);$(_2);$(_3);$(_4);$(_5);$(_6);$(internals);$(IncludePath)</IncludePath>
 	</PropertyGroup>
 </Project>

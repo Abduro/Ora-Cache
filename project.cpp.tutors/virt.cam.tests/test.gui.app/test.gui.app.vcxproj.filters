@@ -28,10 +28,12 @@
 		<ClCompile Include="$(_src)test.gui.module.cpp"><Filter>src</Filter></ClCompile>
 		<ClInclude Include="$(_src)test.gui.mru.h"><Filter>src\MRU</Filter></ClInclude>
 		<ClCompile Include="$(_src)test.gui.mru.cpp"><Filter>src\MRU</Filter></ClCompile>
-		<ClInclude Include="$(_src)test.mru.stg.h"><Filter>src\MRU</Filter></ClInclude>
-		<ClCompile Include="$(_src)test.mru.stg.cpp"><Filter>src\MRU</Filter></ClCompile>
-		<ClInclude Include="$(_src)test.mru.time.h"><Filter>src\MRU</Filter></ClInclude>
-		<ClCompile Include="$(_src)test.mru.time.cpp"><Filter>src\MRU</Filter></ClCompile>
+		<ClInclude Include="$(_mru)test.mru.menu.h"><Filter>src\MRU</Filter></ClInclude>
+		<ClCompile Include="$(_mru)test.mru.menu.cpp"><Filter>src\MRU</Filter></ClCompile>
+		<ClInclude Include="$(_mru)test.mru.stg.h"><Filter>src\MRU</Filter></ClInclude>
+		<ClCompile Include="$(_mru)test.mru.stg.cpp"><Filter>src\MRU</Filter></ClCompile>
+		<ClInclude Include="$(_mru)test.mru.time.h"><Filter>src\MRU</Filter></ClInclude>
+		<ClCompile Include="$(_mru)test.mru.time.cpp"><Filter>src\MRU</Filter></ClCompile>
 		<ClInclude Include="$(_src)test.gui.reg.h"><Filter>src\storage</Filter></ClInclude>
 		<ClCompile Include="$(_src)test.gui.reg.cpp"><Filter>src\storage</Filter></ClCompile>
 		<ClInclude Include="$(_src)test.gui.view.h"><Filter>src</Filter></ClInclude>
