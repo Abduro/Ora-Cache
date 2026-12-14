@@ -3,17 +3,10 @@
 	This is virtual camera field of view test javascript file.
 	-----------------------------------------------------------------------------
 	The following files are expected to be included before this one:
-	1) root.0.utils.jas;  << for rounding a rectangle;
-	2) root.0.status.js;  << for output of a text to status bar control;
-	3) root.0.body.js;    << for getting a HTMLM page caption rectangle;
-	4) root.0.rulers.js;  << for getting rulers HTML canvas that shows rulers and active object movement cross;
+	1) test.1.decl.js;   << for common declaration of HTML objects which are used in this test case;
+	2) test.1.pie.js;    << for wedge (pie slice) draw operation;
 */
 /* https://stackoverflow.com/questions/33811677/html-canvas-draw-a-circle-on-mouse-click-and-drag-it-untill-the-required-radius << doesn't works;*/
-const monitor_id = "img_monitor";
-const viewer_id  = "img_viewer";
-
-var the_monitor  = document.getElementById(monitor_id);
-var the_viewer   = document.getElementById(viewer_id);
 
 var offset = {
 	x : 0, y : 0
@@ -188,12 +181,12 @@ function On_mouse_leave (_event) {
 		right : rc_viewport.right - last_x
 	};
 	var closest_border = Math.min(borders.top, borders.bottom, borders.left, borders.right);
+/*
+	const str_borders = "{t:" + borders.top + ";b:" + borders.bottom + ";l:" + borders.left + ";r:" + borders.right + "};";
+	const str_point   = "the last>>[x:" + last_x + ";y:" + last_y + "]";
 
-//	const str_borders = "{t:" + borders.top + ";b:" + borders.bottom + ";l:" + borders.left + ";r:" + borders.right + "};";
-//	const str_point   = "the last>>[x:" + last_x + ";y:" + last_y + "]";
-
-//	status_msg ("On_mouse_leave: borders>>" + str_borders + str_point);
-
+	status_msg ("On_mouse_leave: borders>>" + str_borders + str_point);
+*/
 	var str_side  = "";
 	if (false){}
 	else if (closest_border === borders.left  ) str_side = "left";
@@ -260,4 +253,5 @@ function On_html_load (_event) {
 function On_window_size (_event) {
 	updateGridArea();  // this function is defined in 'root.0.grid.js' file;
 	updateRulerArea(); // this function is defined in 'root.0.rulers.js' file;
+	updateWedgeArea(); // this function is defined in 'test.1.pie.js' file;
 }

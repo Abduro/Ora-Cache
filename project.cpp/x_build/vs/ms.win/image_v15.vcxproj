@@ -20,7 +20,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
-    <ProjectGuid>{00000C13-EEEE-BBBB-6667-000000000019}</ProjectGuid>
+    <ProjectGuid>{00000C13-EEEE-BBBB-6667-000000000020}</ProjectGuid>
     <RootNamespace>$(ProjectName)</RootNamespace>
     <PlatformToolset Condition="'$(PlatformToolset)'==''">v141</PlatformToolset>
     <WindowsTargetPlatformVersion>10.0.18362.0</WindowsTargetPlatformVersion>

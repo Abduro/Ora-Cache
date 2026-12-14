@@ -1,8 +1,23 @@
 /*
 	Created by Tech_dog (ebontrop@gmail.com) on 02-Nov-2026 at 18:21:52.475, UTC+4, Batumi, Monday;
 	This is virtual camera field of view test javascript file for drawing'pie' diagram.
-	*Note*: this script file must be included before 'test.1.fov.js'script file in HTML page;
-*
+	-----------------------------------------------------------------------------
+	The following files are expected to be included before this one:
+	1) test.1.decl.js;   << for common declaration of HTML objects which are used in this test case;
+*/
+
+function updateWedgeArea () {
+	var cli_width  = window.innerWidth;
+	var cli_height = window.innerHeight;
+
+	if (!wedge_layer)
+		return;
+
+	if (wedge_leyer.width !== cli_width || wedge_leyer.height !== cli_height) {
+		wedge_leyer.width  = cli_width;
+		wedge_leyer.height = cli_height;
+	}
+}
 /*
 var pie_cfg = {
 	center: {

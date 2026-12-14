@@ -2,7 +2,7 @@
 #define _UIX_BITMAP_H_INCLUDED
 /*
 	Created by Tech_dog (ebontrop@gmail.com) on 19-Oct-2010 at 1:02:30am, GMT+3, Rostov-on-Don, Tuesday;
-	This is Sfx Pack project shared UIX draw library GDI wrapper interface declaration file.
+	This is Sfx Pack project shared UIX draw library image wrapper interface declaration file.
 	-----------------------------------------------------------------------------
 	Adopted to Ebo Pack on on 7-Feb-2015 at 10:27:49pm, GMT+3, Taganrog, Saturday;
 	Adopted to v15 on 28-May-2018 at 11:08:13p, UTC+7, Phuket, Rawai, Monday;

@@ -166,22 +166,7 @@ CRawBuffer& CRawBuffer::operator = (CRawBuffer&& _victim) { _victim; return *thi
 
 CRawData:: CRawData (void) : TBase() { TBase::m_error >> __CLASS__; }
 CRawData:: CRawData (const CRawData& raw_ref) : CRawData() { *this = raw_ref; }
-#if (0)
-CRawData:: CRawData (const _variant_t& _data) : CRawData() {
-	_data ;
-	if (_data.vt == VT_BSTR)
-	{
-		this->Create(
-				reinterpret_cast<p_byte>(_data.bstrVal),
-				static_cast<dword_t>(::SysStringByteLen(_data.bstrVal))
-			);
-	}
-}
-#endif
-CRawData:: CRawData (const dword_t dwSize) : CRawData() { this->Create(dwSize); }
-#if (0)
-CRawData:: CRawData (const LPSAFEARRAY __psa, const VARTYPE __v_type) : CRawData() { this->Create(__psa, __v_type); }
-#endif
+CRawData:: CRawData (const dword_t _req_size) : CRawData() { if (_req_size) this->Create(_req_size); }
 CRawData:: CRawData (const byte* pData, const dword_t dwSize) : CRawData() { this->Create(pData, dwSize); }
 CRawData::~CRawData (void) { this->Free(); }
 
@@ -191,79 +176,76 @@ err_code   CRawData::Append (const CRawData&  _raw_data) {
 	return this->Append( _raw_data.GetData(), _raw_data.GetSize());
 }
 
-err_code   CRawData::Append (const byte* pData, const dword_t dwSize) {
-	pData; dwSize;
+err_code   CRawData::Append (const byte* pData, const dword_t _req_size) {
+	pData; _req_size;
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (nullptr == pData || 0 == dwSize) // error C2446: '==': no conversion from 'int' to 'nullptr' in case of using nullptr;
-		return (m_error << __e_inv_arg);
+	if (nullptr == pData || 0 == _req_size) // error C2446: '==': no conversion from 'int' to 'nullptr' in case of using nullptr;
+		return (TBase::m_error << __e_inv_arg);
 
 	byte* pLocator = nullptr; // error C2440: cannot convert from 'nullptr' to 'shared::sys_core::p_byte';
 
 	// https://learn.microsoft.com/en-us/windows/win32/memory/low-fragmentation-heap >> is not accessible directly and is used by system only;
 	// the flag 'HEAP_NO_SERIALIZE' is required to verify this memory block faster;
-	if (this->IsValid())
+	if (TBase::IsValid())
 	{
 		// https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heaprealloc ;
-		const dword_t dwNewSize = m_dwSize + dwSize;
-		pLocator = reinterpret_cast<byte*>( ::HeapReAlloc(::GetProcessHeap(), HEAP_NO_SERIALIZE, m_pData, dwNewSize) );
+		const dword_t u_new_size = TBase::m_dwSize + _req_size;
+		pLocator = reinterpret_cast<byte*>( ::HeapReAlloc(::GetProcessHeap(), HEAP_NO_SERIALIZE, TBase::m_pData, u_new_size) );
 		if (pLocator)
 		{
-			m_pData  = pLocator ; // this the beginning of the memory block, it is just updated;
-			pLocator+= m_dwSize ; // is set for copying input data;
-			m_dwSize = dwNewSize;
+			TBase::m_pData  = pLocator;        // this the beginning of the memory block, it is just updated;
+			pLocator       += TBase::m_dwSize; // is set for copying input data;
+			TBase::m_dwSize = u_new_size;
 		}
 		else
-			m_error = __e_no_memory;
+			TBase::m_error << __e_no_memory;
 	}
 	else {
 		// https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapalloc ;
-		m_dwSize = dwSize;
-		m_pData  = reinterpret_cast<byte*>( ::HeapAlloc(::GetProcessHeap(), HEAP_ZERO_MEMORY|HEAP_NO_SERIALIZE, dwSize));
-		if (m_pData)
-			pLocator = m_pData;
+		TBase::m_dwSize = _req_size;
+		TBase::m_pData  = reinterpret_cast<byte*>( ::HeapAlloc(::GetProcessHeap(), HEAP_ZERO_MEMORY|HEAP_NO_SERIALIZE, _req_size));
+		if (TBase::m_pData)
+			pLocator = TBase::m_pData;
 		else
-			m_error = __e_no_memory; // the function does not set error code to the last error one;
+			TBase::m_error << __e_no_memory; // the function does not set error code to the last error one;
 	}
 
-	if (m_error == false)
+	if (TBase::m_error == false)
 	{
-		const errno_t err_ = ::memcpy_s(pLocator, dwSize, pData, dwSize);
+		const errno_t err_ = ::memcpy_s(pLocator, _req_size, pData, _req_size);
 		if (err_)
-			m_error = __e_no_memory;
+			TBase::m_error << __e_no_memory;
 	}
-	return m_error;
+	return TBase::Error();
 }
 
-err_code   CRawData::Attach (const byte* pData, const dword_t dwSize, const bool _reset) {
-	pData; dwSize;
+err_code   CRawData::Attach (const byte* pData, const dword_t _req_size, const bool _reset) {
+	pData; _req_size;
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (nullptr == pData)
-		return (m_error << E_POINTER);
+	if (nullptr == pData) return TBase::m_error << __e_pointer = _T("Input data pointer is invalid;");
+	if (0 == _req_size)   return TBase::m_error << __e_inv_arg = _T("Required memory size equals to 0;");
 
-	if (0 == dwSize)
-		return (m_error << __e_inv_arg);
-
-	if (this->IsValid()) {
+	if (TBase::IsValid()) {
 		if (_reset == false)
-			return (m_error << (err_code) TErrCodes::eObject::eInited);
+			return TBase::m_error << (err_code) TErrCodes::eObject::eInited;
 		else if (__failed(this->Free()))
-			return (m_error);
+			return TBase::Error();
 	}
 
-	m_pData  = const_cast<byte*>(pData); // error C2440: '=': cannot convert from 'const byte *' to 'shared::sys_core::byte *';
-	m_dwSize = dwSize;
+	TBase::m_pData  = const_cast<byte*>(pData); // error C2440: '=': cannot convert from 'const byte *' to 'shared::sys_core::byte *';
+	TBase::m_dwSize = _req_size;
 
 	return TBase::Error();
 }
 #if (0)
 err_code   CRawData::CopyToVariantAsArray(_variant_t& v_data) const {
 	v_data;
-	m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (!this->IsValid())
-		return (m_error << OLE_E_BLANK);
+	if (!TBase::IsValid())
+		return (TBase::m_error << OLE_E_BLANK);
 
 	if (VT_EMPTY != v_data.vt)v_data.Clear();
 
@@ -276,7 +258,7 @@ err_code   CRawData::CopyToVariantAsArray(_variant_t& v_data) const {
 
 	v_data.parray = ::SafeArrayCreate(VT_UI1, 1, bound);
 	if (!v_data.parray)
-		return (m_error = __e_no_memory);
+		return (TBase::m_error <<__e_no_memory);
 
 	UCHAR HUGEP* pData = nullptr;
 	err_code hr_ = ::SafeArrayAccessData(v_data.parray, (void HUGEP**)&pData);
@@ -284,7 +266,7 @@ err_code   CRawData::CopyToVariantAsArray(_variant_t& v_data) const {
 	{
 		const errno_t err_no = ::memcpy_s((void*)pData, m_dwSize, (const void*)v_data.parray, m_dwSize);
 		if (err_no)
-			m_error = __e_no_memory;
+			TBase::m_error << __e_no_memory;
 		::SafeArrayUnaccessData(v_data.parray);
 		pData = nullptr;
 	}
@@ -300,32 +282,30 @@ err_code   CRawData::CopyToVariantAsArray(_variant_t& v_data) const {
 
 err_code   CRawData::CopyToVariantAsUtf16(_variant_t& v_data) const {
 	v_data;
-	m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (!this->IsValid())
-		return (m_error << OLE_E_BLANK);
+	if (!TBase::IsValid())
+		return (TBase::m_error << __e_blank);
 
 	if (VT_EMPTY != v_data.vt)v_data.Clear();
 
 	USES_CONVERSION;
 	v_data.Clear();
 	v_data.vt = VT_BSTR;
-	v_data.bstrVal = ::SysAllocStringLen(
-				::A2BSTR(reinterpret_cast<LPCSTR>(m_pData)),
-				static_cast<UINT>(m_dwSize)
-			);
+	v_data.bstrVal = ::SysAllocStringLen(::A2BSTR(reinterpret_cast<LPCSTR>(m_pData)), static_cast<UINT>(m_dwSize));
+
 	if (nullptr == v_data.bstrVal) {
-		v_data.vt = VT_EMPTY; m_error = __e_no_memory;
+		v_data.vt = VT_EMPTY; TBase::m_error <<__e_no_memory;
 	}
-	return m_error;
+	return TBase::Error();
 }
 
-err_code   CRawData::CopyToVariantAsUtf8 (_variant_t& v_data)const {
+err_code   CRawData::CopyToVariantAsUtf8 (_variant_t& v_data) const {
 	v_data;
-	m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (!this->IsValid())
-		return (m_error << OLE_E_BLANK);
+	if (!TBase::IsValid())
+		return (TBase::m_error <<__e_blank);
 
 	if (VT_EMPTY != v_data.vt)v_data.Clear();
 
@@ -333,102 +313,89 @@ err_code   CRawData::CopyToVariantAsUtf8 (_variant_t& v_data)const {
 	v_data.bstrVal = ::SysAllocStringByteLen((LPCSTR)m_pData, m_dwSize);
 
 	if (v_data.bstrVal)
-		m_error = TErrCodes::no_error;
+		TBase::m_error << TErrCodes::no_error;
 	else {
-		v_data.vt = VT_EMPTY; m_error = __e_no_memory;
+		v_data.vt = VT_EMPTY; TBase::m_error << __e_no_memory;
 	}
-	return m_error;
+	return TBase::Error();
 }
 #endif
-err_code   CRawData::Create (const dword_t dwSize) {
-	dwSize;
+err_code   CRawData::Create (const dword_t _req_size) {
+	_req_size;
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (0 == dwSize)
-		return (TBase::m_error << __e_inv_arg);
+	if (0 == _req_size)
+		return TBase::m_error << __e_inv_arg = _T("Required memory size is 0;");
 
-	if (this->IsValid())
+	if (TBase::IsValid())
 		this->Free();
 
-	if (dwSize) {
-		TBase::m_pData = reinterpret_cast<PBYTE>(
-					::HeapAlloc(::GetProcessHeap(), HEAP_ZERO_MEMORY, dwSize)
-				);
-		if (nullptr == TBase::m_pData)
-			m_error.Last();
-		else {
-			TBase::m_dwSize = dwSize;
-		}
+	TBase::m_pData = reinterpret_cast<PBYTE>( ::HeapAlloc(::GetProcessHeap(), HEAP_ZERO_MEMORY, _req_size) );
+	if (nullptr == TBase::m_pData)
+		TBase::m_error.Last();
+	else {
+		TBase::m_dwSize = _req_size;
 	}
-	return TBase::m_error;
+	return TBase::Error();
 }
 
-err_code   CRawData::Create (const byte* pData, const dword_t dwSize) {
-	dwSize;
+err_code   CRawData::Create (const byte* pData, const dword_t _req_size) {
+	_req_size;
 	this->Free(); // it is necessary for creating new memory block, otherwise the Append() will extend the existing memory block to new size;
 	              // ToDo:: it is required to check new size of the memory block, because if it is less than existing one, a shrink operation is needed;
-	return this->Append(pData, dwSize);
+	return this->Append(pData, _req_size);
 }
 #if (0)
 err_code    CRawData::Create (const LPSAFEARRAY _lp_array, const VARTYPE _v_expected) {
 	_lp_array;
-	m_error << __METHOD__ << S_OK;
+	TBase::m_error <<__METHOD__<<__s_ok;
 	this->Free();
 
 	CSfaAccessor sfa_acc(_lp_array);
 	if (sfa_acc.Error())
-		return (m_error = sfa_acc.Error());
+		return TBase::m_error = sfa_acc.Error();
 
 	if (sfa_acc.Elements().Count() == 0)
-		return (m_error << OLE_E_BLANK) = _T("The input array has no element;");
+		return TBase::m_error << OLE_E_BLANK = _T("The input array has no element;");
 
 	const VARTYPE v_type = sfa_acc.Elements().Type();
 	if (v_type != _v_expected)
-		return (m_error << DISP_E_BADVARTYPE);
+		return TBase::m_error << DISP_E_BADVARTYPE);
 	
 	LONG n_req_sz = 0;
 	err_code hr_ = sfa_acc.Size(n_req_sz);
-	if (FAILED(hr_))
-		return (m_error = sfa_acc.Error());
+	if (__failed(hr_))
+		return TBase::m_error = sfa_acc.Error();
 
 	if (0 == n_req_sz)
-		return (m_error << OLE_E_BLANK) = _T("The input array returns zero size;");
+		return TBase::m_error <<__e_blank = _T("The input array returns zero size;");
 
 	return this->Append(sfa_acc.Data(), static_cast<DWORD>(n_req_sz));
 }
 #endif
 err_code   CRawData::Create (_pc_sz _lp_sz_file) {
 	_lp_sz_file;
-	m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
 	if (nullptr == _lp_sz_file || 0 == ::_tcslen(_lp_sz_file))
-		return (m_error << __e_inv_arg);
+		return TBase::m_error << __e_inv_arg = _T("Input file name is invalid;");
 
 	CFile the_file;
-	err_code e_result = the_file.Create(_lp_sz_file, FILE_READ_DATA, FILE_SHARE_READ, OPEN_EXISTING);
-	if (__failed(e_result))
-		return  (m_error << e_result);
-
+	TBase::m_error << the_file.Create(_lp_sz_file, FILE_READ_DATA, FILE_SHARE_READ, OPEN_EXISTING); if (TBase::Error()) return TBase::Error();
+	
 	ULONGLONG u_size = 0;
-	e_result = the_file.Seek(0, FILE_BEGIN);
-	if (__failed(e_result))
-		return  (m_error << e_result);
-		
-	e_result = the_file.GetSize(u_size);
-	if (__failed(e_result))
-		return  (m_error << e_result);
+	TBase::m_error << the_file.Seek(0, FILE_BEGIN); if (TBase::Error()) return TBase::Error();	
+	TBase::m_error << the_file.GetSize(u_size); if (TBase::Error()) return TBase::Error();
 
 	if (u_size & 0x0000ffff)
 	{
-		const dword_t  n_sz_req  = (dword_t) u_size;
+		const dword_t n_sz_req = static_cast<dword_t>(u_size);
 		this->Create(n_sz_req);
 
 		if (this->IsValid() == false)
 			return TBase::Error();
 
-		e_result = the_file.Read((LPVOID)this->GetData(), n_sz_req);
-		if (__failed(e_result))
-			m_error << e_result;
+		TBase::m_error << the_file.Read((LPVOID)this->GetData(), n_sz_req);
 	}
 	
 	return TBase::Error();
@@ -436,42 +403,41 @@ err_code   CRawData::Create (_pc_sz _lp_sz_file) {
 
 err_code   CRawData::Extend (const dword_t _n_to_add) {
 	_n_to_add;
-	TBase::m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error <<__METHOD__<< TErrCodes::no_error;
 
 	if (0 == _n_to_add)
-		return (m_error << __e_inv_arg);
+		return TBase::m_error << __e_inv_arg = _T("The input size of memory extension is 0;");
 
-	if (this->IsValid() == false)
+	if (TBase::IsValid() == false) // this memory block is not created yet, thus nothing is for extension;
 		this->Create (_n_to_add);
 	else {
-		const dword_t n_req = this->m_dwSize + _n_to_add;
+		const dword_t n_req = TBase::m_dwSize + _n_to_add;
 		byte* pLocator = reinterpret_cast<byte*>(
 					::HeapReAlloc(::GetProcessHeap(), HEAP_ZERO_MEMORY, TBase::m_pData, n_req)
 				);
 		if (pLocator)
 		{
-			m_pData  = pLocator;
-			m_dwSize = n_req;
+			TBase::m_pData  = pLocator;
+			TBase::m_dwSize = n_req;
 		}
 		else
-			m_error << __e_no_memory;
+			TBase::m_error << __e_no_memory;
 	}
-
 	return TBase::Error();
 }
 
 p_byte     CRawData::Detach (void) {
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (this->IsValid() == false) {
-		m_error << OLE_E_BLANK; return nullptr;
+	if (TBase::IsValid() == false) {
+		TBase::m_error <<__e_blank; return nullptr;
 	}
-	p_byte p_ret = TBase::m_pData; TBase::m_pData = nullptr; TBase::m_dwSize = 0; TBase::m_error << OLE_E_BLANK;
+	p_byte p_ret = TBase::m_pData; TBase::m_pData = nullptr; TBase::m_dwSize = 0; TBase::m_error <<__e_blank;
 	return p_ret;
 }
 
 err_code   CRawData::Free   (void) {
-	TBase::m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error << __METHOD__ <<__s_ok;
 
 	m_dwSize = 0;
 
@@ -483,69 +449,39 @@ err_code   CRawData::Free   (void) {
 		if (m_error)
 			return m_error;
 	}
-	(TBase::m_error << OLE_E_BLANK) = _T("No data");
+	TBase::m_error <<__e_blank = _T("No data");
 
 	return TErrCodes::no_error;
 }
 const
-byte*      CRawData::GetData(void) const { return this->m_pData ; }
-byte*      CRawData::GetData(void)       { return this->m_pData ; }
-dword_t      CRawData::GetSize(void) const { return this->m_dwSize; }
+byte*      CRawData::GetData(void) const { return TBase::m_pData ; }
+byte*      CRawData::GetData(void)       { return TBase::m_pData ; }
+dword_t    CRawData::GetSize(void) const { return TBase::m_dwSize; }
 
 err_code   CRawData::ToFile (_pc_sz _lp_sz_path) const {
 	_lp_sz_path;
-	TBase::m_error << __METHOD__ << TErrCodes::no_error;
+	TBase::m_error <<__METHOD__<< TErrCodes::no_error;
 
 	if (nullptr ==_lp_sz_path || !::_tcslen(_lp_sz_path))
-		return (TBase::m_error << __e_inv_arg) = _T("File path is invalid");
+		return TBase::m_error << __e_inv_arg = _T("File path is invalid");
 
 	CFile a_target;
-	err_code e_result  = a_target.Create(_lp_sz_path, FILE_WRITE_DATA, FILE_SHARE_READ, CREATE_ALWAYS);
-	if (__failed(e_result))
-		return (TBase::m_error << e_result);
+	TBase::m_error << a_target.Create(_lp_sz_path, FILE_WRITE_DATA, FILE_SHARE_READ, CREATE_ALWAYS);
+	if (TBase::Error())
+		return TBase::Error();
 
-	e_result = a_target.Write((LPVOID)this->GetData(), this->GetSize());
-	if (__succeeded(e_result))
-		e_result = a_target.Flush();
+	TBase::m_error << a_target.Write((LPVOID)this->GetData(), this->GetSize());
+	if (TBase::Error() == false)
+		TBase::m_error << a_target.Flush();
 		
-	return (TBase::m_error << e_result);
+	return TBase::Error();
 }
-#if (0) // moved to sys.com.core adapter class;
-err_code    CRawData::ToSafeArray (LPSAFEARRAY& _out_array, const VARTYPE _v_expected) const {
-	_out_array; _v_expected;
-	m_error << __METHOD__ << S_OK;
-
-	if (_v_expected != VT_UI1)
-		return (m_error << __DwordToHresult(ERROR_UNSUPPORTED_TYPE));
-
-	TSafeBytes sfa_arr;
-
-	err_code hr_ = sfa_arr.Create(this->GetSize());
-	if (FAILED(hr_))
-		return (m_error << hr_);
-
-	CSfaAccessor sfa_acc(sfa_arr);
-
-	PBYTE p_data = sfa_acc.Data();
-	LONG  l_size = 0;
-
-	hr_ = sfa_acc.Size(l_size);
-	if (FAILED(hr_))
-		return (m_error = sfa_acc.Error());
-	
-	const errno_t e_result = ::memcpy_s(p_data, static_cast<rsize_t>(l_size), this->GetData(), static_cast<rsize_t>(this->GetSize()));
-	if (NOERROR != e_result)
-		m_error << __e_no_memory;
-
-	return m_error;
-}
-#endif
-err_code   CRawData::ToStringUtf16(CStringW& _utf16) const {
+err_code   CRawData::ToStringUtf16 (CStringW& _utf16) const {
 	_utf16;
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (this->IsValid() == false)
-		return (m_error << OLE_E_BLANK);
+	if (TBase::IsValid() == false)
+		return TBase::m_error <<__e_blank;
 
 	_utf16.Append(
 			reinterpret_cast<_pc_sz>(this->GetData()),
@@ -559,8 +495,8 @@ err_code   CRawData::ToStringUtf8 (CAtlStringA& _utf8) const {
 	_utf8;
 	TBase::m_error << __METHOD__ << TErrCodes::no_error;
 
-	if (this->IsValid() == false)
-		return (TBase::m_error << OLE_E_BLANK);
+	if (TBase::IsValid() == false)
+		return TBase::m_error <<__e_blank;
 
 	_utf8.Append(
 			reinterpret_cast<const char*>(this->GetData()),
@@ -570,8 +506,6 @@ err_code   CRawData::ToStringUtf8 (CAtlStringA& _utf8) const {
 	return TBase::Error();
 }
 
-/////////////////////////////////////////////////////////////////////////////
-#if defined(_DEBUG)
 CString    CRawData::Print (const e_print _e_opt) const {
 	_e_opt;
 	static _pc_sz p_sz_pat_a = _T("cls::[%s::%s] >> {size=%u(byte(s));valid=%s}");
@@ -590,13 +524,11 @@ CString    CRawData::Print (const e_print _e_opt) const {
 
 	return  cs_out;
 }
-#endif
-/////////////////////////////////////////////////////////////////////////////
 
-CRawData::operator const    bool  (void)const { return this->IsValid(); }
-CRawData::operator const    dword_t (void)const { return TBase::m_dwSize; }
-CRawData::operator const    p_byte(void)const { return TBase::m_pData ; }
-CRawData::operator          p_byte(void)      { return TBase::m_pData ; }
+CRawData::operator const    bool (void) const { return this->IsValid(); }
+CRawData::operator const    dword_t (void) const { return TBase::m_dwSize; }
+CRawData::operator const    p_byte (void) const { return TBase::m_pData ; }
+CRawData::operator          p_byte (void)      { return TBase::m_pData ; }
 
 /////////////////////////////////////////////////////////////////////////////
 

@@ -75,8 +75,8 @@
     <!--The user path depends on the location where the project file resides, it is advisable to have output folders outside the project;-->
     <OutPath Condition="'$(OutPath)'==''">$(ProjectDir)..\..\..\..\</OutPath>
     <IntPath Condition="'$(IntPath)'==''">$(ProjectDir)..\..\..\..\</IntPath>
-    <IntPath_64>$(IntPath)!can_be_safely_removed__\x64\$(Configuration)\tutorials\test.cases\$(ProjectName)\</IntPath_64>
-    <IntPath_86>$(IntPath)!can_be_safely_removed__\x86\$(Configuration)\tutorials\test.cases\$(ProjectName)\</IntPath_86>
+    <IntPath_64>$(IntPath)!can_be_safely_removed__\x64\$(Configuration)\$(ProjectName)\</IntPath_64>
+    <IntPath_86>$(IntPath)!can_be_safely_removed__\x86\$(Configuration)\$(ProjectName)\</IntPath_86>
     <OutRoot_64>$(OutPath)!bin__\x64\$(Configuration)\</OutRoot_64>
     <OutRoot_86>$(OutPath)!bin__\x86\$(Configuration)\</OutRoot_86>
   </PropertyGroup>

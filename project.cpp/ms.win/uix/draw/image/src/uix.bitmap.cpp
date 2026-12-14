@@ -1,6 +1,6 @@
 /*
 	Created by Tech_dog (ebontrop@gmail.com) on 19-Oct-2010 at 1:34:44am, GMT+3, Rostov-on-Don, Tuesday;
-	This is Sfx Pack project shared UIX draw library GDI wrapper interface implementation file.
+	This is Sfx Pack project shared UIX draw library image wrapper interface implementation file.
 	-----------------------------------------------------------------------------
 	Adopted to Ebo Pack on on 7-Feb-2015 at 10:27:49pm, GMT+3, Taganrog, Saturday;
 	Adopted to v15 on 28-May-2018 at 10:56:51p, UTC+7, Phuket, Rawai, Monday;

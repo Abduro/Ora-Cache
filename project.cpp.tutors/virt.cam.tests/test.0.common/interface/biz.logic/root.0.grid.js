@@ -7,7 +7,7 @@
 	(1) root.0.utils.js;
 	(2) root.0.status.js;
 */
-const grid_id = "the_grid";
+const grid_id = "grid-layer";
 var the_grid  = document.getElementById(grid_id);   // the draw grid canvas is resized by On_window_size handler function;
 
 const cell_size = 50;
@@ -27,7 +27,7 @@ function calcMargins () {
 	return ruler_margins;
 }
 
-function drawGrid() {
+function drawGrid () {
 
 	if (!the_grid) { alert("drawGrid(): the canvas id = '" + grid_id + "' does not exist!"); return; }
 
