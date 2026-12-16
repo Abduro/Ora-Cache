@@ -19,7 +19,7 @@ bool CState::Is_current (void) const {
 	       (this->Get() & (dword_t)e_current::e_stopped);
 }
 
-bool CState::Is_panding (void) const {
+bool CState::Is_pending (void) const {
 	return (this->Get() & (dword_t)e_pending::e_continue) ||
 	       (this->Get() & (dword_t)e_pending::e_pause)    ||
 	       (this->Get() & (dword_t)e_pending::e_start)    ||
@@ -34,8 +34,33 @@ bool    CState::Set (const dword_t _flags) {
 #pragma endregion
 #pragma region cls::CStatus{}
 
-CStatus::CStatus (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service staus is not defined;"); }
+CStatus::CStatus (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service status is uknown;"); }
 
 TError&  CStatus::Error (void) const { return this->m_error; }
+
+err_code CStatus::Query (const svc_ptr_t _p_service) {
+	_p_service;
+	this->m_error <<__METHOD__<<__s_ok;
+	if (nullptr == _p_service)
+		return this->m_error <<__e_pointer = _T("Input service pointer is invalid;");
+
+	dword_t n_size_req = 0;
+	SERVICE_STATUS_PROCESS svc_sta = {0};
+	// https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-queryservicestatusex ;
+	if (false == !!::QueryServiceStatusEx(_p_service, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&svc_sta), sizeof(svc_sta), &n_size_req))
+		return this->m_error.Last();
+	// https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status_process ;
+	this->ServiceType().Set(svc_sta.dwServiceType);
+	this->State().Set(svc_sta.dwCurrentState);
+
+	return this->Error();
+}
+
+const
+CState&  CStatus::State (void) const { return this->m_state; }
+CState&  CStatus::State (void)       { return this->m_state; }
+const
+CType&   CStatus::ServiceType (void) const { return this->m_type; }
+CType&   CStatus::ServiceType (void)       { return this->m_type; }
 
 #pragma endregion

@@ -818,6 +818,65 @@ Finally, the class should be named as CSvcType, isn't it?
 
 What I do usually, I am looking at how a class is used, if it is used by different classes so it is the ticket to place that class in seperate declaration file (and implemetation file too).
 
+Arthur, thank you for your understanding!
+Strengthen your defense team, and we will always be glad to have you back in the alliance wars.
+
+Me:
+please provide a list of standard sizes of an icon frame, please include in the list sizes which more or grater than 1024 px;
+AI:
+Sizes Greater Than 1024 px
+Sizes above 1024 px are typically used as master vector-to-raster export frames, high-DPI game/3D UI assets, or marketing/storefront graphics:
+• 1536 - 1536 px — Used for intermediate high-resolution iPad/tablet promotional assets and 1.5x scaling from 1024 px.
+• 2048 - 2048 px — The standard 2x retina master frame for 1024 px icons, 4K/5K display assets, and high-res 3D/game UI textures.
+• 3072 - 3072 px — Used as a 3x scaling master frame for ultra-high-density mobile assets (@3x).
+• 4096 - 4096 px — The maximum standard power-of-two (4K) texture and master artwork frame used in game engines (Unity/Unreal), VR/AR interfaces (visionOS), and print-ready icon branding.
+Me:
+Why I am care about of an icon frames: the MS Windows Explorer has two 'View' shortcut menu item - 'Extra Large Icons' and 'Large Icons' and other sizes (I mean menu items);
+I suspect the Explorer applies some scaling to a particular icon been selected for displaying it, or it (the explorer) uses an icon frame of particular size.
+I can only assume what icon frame sizes are best or good for these 'View' options.
+AI:
+Your intuition is spot on—Windows File Explorer maps each View menu option to a specific target pixel size, and it either pulls that exact frame from your .ico file or scales the closest available one.
+
+Extra Large Icons 256 - 256 px	Pulls the 256 ? 256 frame directly.
+If missing, it puts a smaller icon (like 48 - 48) inside a large empty border rather than stretching it.
+Large Icons       96 - 96 px    Looks for 96 - 96 (or downscales cleanly from 128 - 128 or 256 - 256).
+Medium Icons      48 - 48 px    Pulls the 48 - 48 frame directly.
+Small Icons / List / Details   16 - 16 px   Pulls the 16 - 16 frame directly.
+Tiles / Content	48 - 48 px (or 32 - 32 px)  Pulls 48
+What Happens When DPI Scaling Increases:
+When a user has a laptop or 4K screen set to 125%, 150%, or 200% scaling, Explorer multiplies those target sizes:
+• At 150% scaling: Medium Icons (48 px) need 72 x 72 px, so Explorer grabs the next larger frame in your .ico (like 96 x 96 or 128 x 128) and downscales it.
+• At 200% scaling: Medium Icons (48 px) need 96 x 96 px, and Large Icons (96 px) jump to 192 x 192 px, which Explorer renders by downscaling your 256 x 256 px frame.
+• Never upscales past 256 px: Windows .ico files top out at 256 x 256 px. Even if you draw on a 1700 px or 2048 px canvas in Photoshop, Explorer never sees anything larger than the 256 x 256 layer packed inside the .ico.
+Me:
+So, do you mean if '192 x 192 px, which Explorer renders by downscaling your 256 x 256 px frame.'
+Does it occur always even regardless my icon has a frame of 192 px size?
+AI:
+No—if you explicitly pack a 192 x 192 px frame inside your .ico file, Windows Explorer will use that exact 192 x 192 px frame instead of downscaling the 256 x 256 px one.
+Because the .ico format supports any arbitrary square dimension up to 256 ? 256 px, you are not restricted to the classic 8-size list. Including custom DPI-matched frames ensures 1:1 pixel-crisp rendering on high-DPI monitors without Windows needing to resample on the fly:
+• 192 x 192 px — Exact match for Large Icons (96 px) at 200% DPI scaling.
+• 144 x 144 px — Exact match for Large Icons (96 px) at 150% DPI scaling.
+• 72 x 72 px — Exact match for Medium Icons (48 px) at 150% DPI scaling.
+• 60 x 60 px — Exact match for Medium Icons (48 px) at 125% DPI scaling.
+
+I have descussed with Google AI (Gemini) what my defense team should be, very interestint it will work or won't.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

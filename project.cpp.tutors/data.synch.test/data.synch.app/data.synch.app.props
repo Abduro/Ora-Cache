@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Created by Tech_dog (ebontrop@gmail.com) on 14-Dec-2026 at 21:35:34.690, UTC+4, Batumi, Monday;
+	This is files' synchronization tool application project include property page declaration file;
+  -->
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<Import Project="..\data.synch.props"/>
+	<PropertyGroup>
+		<Geo_2D>$(Ebo_pack)ms.win\uix\geometry\2D\</Geo_2D>
+		<Color>$(Ebo_pack)ms.win\uix\draw\color\</Color>
+		<Popup>$(Ebo_pack)ms.win\uix\popup\</Popup>
+		<Control>$(Ebo_pack)ms.win.ctl\ctl.base\</Control>
+		<Tabbed>$(Ebo_pack)ms.win.ctl\sfx.tabbed\</Tabbed>
+		<Theme>$(Ebo_pack)ms.win\uix\draw\theme\</Theme>
+		<wtl>$(Ebo_pack)ms.wtl.10\</wtl>
+		<ZBuf>$(Ebo_pack)ms.win\uix\draw\gdi_zbuf\</ZBuf>
+	</PropertyGroup>
+	<PropertyGroup>
+		<_iface>interface\</_iface>
+		<_src>src\</_src>
+		<_res>$(_src)resources\</_res>
+		<_ico>$(_res)Icons\</_ico>
+	</PropertyGroup>
+	<PropertyGroup>
+		<i_2d>$(Geo_2D)interface\</i_2d>
+		<i_clr>$(Color)interface\</i_clr>
+		<i_compl>$(i_clr)compl\</i_compl>
+		<i_ctrl>$(Control)interface\</i_ctrl>
+		<i_handlers>$(Popup)interface\msg_handlers\</i_handlers>
+		<i_popup>$(Popup)interface\</i_popup>
+		<i_tabs>$(Tabbed)interface\</i_tabs>
+		<i_theme>$(Theme)interface\</i_theme>
+		<i_named>$(Theme)interface\named</i_named>
+		<i_wtl>$(wtl)include\</i_wtl>
+		<i_zbuf>$(ZBuf)interface\</i_zbuf>
+	</PropertyGroup>
+	<PropertyGroup>
+		<Test_1_res>$(Test_1)src\resources\</Test_1_res>
+		<Test_res_all>$(Test_1_res);%(AdditionalIncludeDirectories)</Test_res_all>
+	</PropertyGroup>
+	<PropertyGroup>
+		<externals>$(i_2d);$(i_clr);$(i_compl);$(i_ctrl);$(i_handlers);$(i_popup);$(i_named);$(i_tabs);$(i_theme);$(i_wtl);$(i_zbuf)</externals>
+		<internals>$(_iface);$(_src);$(_res);$(_ico)</internals>
+		<IncludePath>$(externals);$(internals);$(IncludePath)</IncludePath>
+	</PropertyGroup>
+</Project>

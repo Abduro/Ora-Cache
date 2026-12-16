@@ -1,12 +1,12 @@
 // https://www.allacronyms.com/common/abbreviated;
-#ifndef _COM_STD_SFX_H_INCLUDED
-#define _COM_STD_SFX_H_INCLUDED
+#ifndef _COM_STD_AFX_H_INCLUDED
+#define _COM_STD_AFX_H_INCLUDED
 /*
 	Created by Tech_dog (ebontrop@gmail.com) on 20-Aug-2026 at 18:04:13.557, UTC+4, Batumi, Thursday;
 	This is virtual camera test projects' common precompiled header include file;
 	-----------------------------------------------------------------------------
 	This file is not included explicitly to cpp files because the following project option is set:
-	C/C++ >> Advanced >> Forced Include Files = shared._std_afx.h;%(ForcedIncludeFiles) ;
+	C/C++ >> Advanced >> Forced Include Files = com.std.afx.h;%(ForcedIncludeFiles) ;
 */
 #ifndef _WIN32_WINNT            // specifies that the minimum required platform is MS Windows 10;
 #define _WIN32_WINNT   0x0A00
@@ -35,4 +35,4 @@
 	#include <crtdbg.h>
 #endif
 
-#endif/*_COM_STD_SFX_H_INCLUDED*/
+#endif/*_COM_STD_AFX_H_INCLUDED*/

@@ -27,7 +27,7 @@ namespace shared { namespace service { using namespace shared::service::defs;
 		CState (void); CState (const CState&); CState (CState&&) = delete; ~CState (void) = default;
 
 		bool Is_current (void) const; // returns 'true' in case the current status of a service is already known;
-		bool Is_panding (void) const; // returns 'true' in case that means current state is not defined yet, and this is 'wait' state;
+		bool Is_pending (void) const; // returns 'true' in case that means current state is not defined yet, and this is 'wait' state;
 
 		dword_t Get (void) const;     // gets the currently set flags of service state;
 		bool    Set (const dword_t);  // sets the state flags value of a service; returns 'true' in case of value's change;
@@ -42,6 +42,7 @@ namespace shared { namespace service { using namespace shared::service::defs;
 		CStatus (void); CStatus (const CStatus&) = delete; CStatus (CStatus&&) = delete; ~CStatus (void) = default;
 
 		TError&  Error (void) const;
+		err_code Query (const svc_ptr_t);  // queries current status of a service by its pointer;
 		const 
 		CState&  State (void) const;
 		CState&  State (void) ;
@@ -51,10 +52,9 @@ namespace shared { namespace service { using namespace shared::service::defs;
 
 	private:
 		CStatus& operator = (const CStatus&) = delete; CStatus& operator = (CStatus&&) = delete;
-		CError    m_error;
-		svc_ptr_t m_svc_ptr;
-		CType     m_type;
-		CState    m_state;
+		CError   m_error;
+		CType    m_type;
+		CState   m_state;
 	};
 
 }}

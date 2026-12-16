@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<ItemGroup>
+		<Filter Include="interface"><UniqueIdentifier>{00000C13-4441-5441-5359-4E4348415050}</UniqueIdentifier></Filter>
+		<Filter Include="src"><UniqueIdentifier>{00000C13-4441-5441-5359-4E4348415051}</UniqueIdentifier></Filter>
+		<Filter Include="src\_prec"><UniqueIdentifier>{00000C13-4441-5441-5359-4E4348415052}</UniqueIdentifier></Filter>
+		<Filter Include="src\resources"><UniqueIdentifier>{00000C13-4441-5441-5359-4E4348415053}</UniqueIdentifier></Filter>
+		<Filter Include="src\resources\Icons"><UniqueIdentifier>{00000C13-4441-5441-5359-4E4348415054}</UniqueIdentifier></Filter>
+	</ItemGroup>
+	<ItemGroup>
+		<ClInclude Include="$(_src)_precompiled.h"><Filter>src\_prec</Filter></ClInclude>
+		<ClCompile Include="$(_src)_precompiled.cpp"><Filter>src\_prec</Filter></ClCompile>
+	</ItemGroup>
+	<ItemGroup>
+		<Manifest Include="$(_res)data.synch.app.manifest"><Filter>src\resources</Filter></Manifest>
+		<ClInclude Include="$(_res)data.synch.res.h"><Filter>src\resources</Filter></ClInclude>
+		<ResourceCompile Include="$(_res)data.synch.res.rc"><Filter>src\resources</Filter></ResourceCompile>
+		<Image Include="$(_ico)data.synch_blue_512px.ico"><Filter>src\resources\Icons</Filter></Image>
+	</ItemGroup>
+	<ItemGroup>
+		<ClInclude Include="$(_iface)data.synch.defs.h"><Filter>interface</Filter></ClInclude>
+		<ClCompile Include="$(_src)data.synch.defs.cpp"><Filter>src</Filter></ClCompile>
+	</ItemGroup>
+</Project>
