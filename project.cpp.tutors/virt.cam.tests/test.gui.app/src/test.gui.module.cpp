@@ -52,7 +52,7 @@ INT __stdcall _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lps
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmessage ;
 	// https://stackoverflow.com/questions/17884290/cappmodule-vs-catlexemodulet-getting-the-application-message-loop << this one is very good example;
 
-	/* This is the answer to Google IA explanation that doesn't work:
+	/* This is the answer to Google AI explanation that doesn't work:
 		Yes, you're right regarding message pump, but there is one important thing, if you use ATL::CAtlExeModuleT as a base class of your application,
 		never create your own message loop like: while (::GetMessage()) {}
 		that means all events created by IWebBrowser2 control will be never delivered because the control does know nothing about what is really going on.

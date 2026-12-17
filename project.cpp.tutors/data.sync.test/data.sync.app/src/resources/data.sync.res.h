@@ -1,6 +1,6 @@
 /*
 	Created by Tech_dog (ebontrop@gmail.com) on 15-Dec-2026 at 17:55:17.613, UTC+4, Batumi, Tuesday;
-	This is virtual camera tests' common resource declaration file.
+	This is data synchronization project common resource declaration file.
 */
 #pragma region __frame
 

@@ -55,19 +55,19 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="data.synch.app.props" />
+    <Import Project="data.sync.app.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="data.synch.app.props" />
+    <Import Project="data.sync.app.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="data.synch.app.props" />
+    <Import Project="data.sync.app.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="data.synch.app.props" />
+    <Import Project="data.sync.app.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -207,19 +207,27 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-   <ClInclude Include="$(_iface)data.synch.defs.h" />
-    <ClCompile Include="$(_src)data.synch.defs.cpp" />
+    <ClInclude Include="$(_iface)data.sync.defs.h" />
+    <ClCompile Include="$(_src)data.sync.defs.cpp" />
+    <ClInclude Include="$(_src)data.sync.layout.h" />
+    <ClCompile Include="$(_src)data.sync.layout.cpp" />
+    <ClInclude Include="$(_src)data.sync.module.h" />
+    <ClCompile Include="$(_src)data.sync.module.cpp" />
+    <ClInclude Include="$(_src)data.sync.view.h" />
+    <ClCompile Include="$(_src)data.sync.view.cpp" />
+    <ClInclude Include="$(_src)data.sync.window.h" />
+    <ClCompile Include="$(_src)data.sync.window.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Manifest Include="$(_res)data.synch.app.manifest" />
+    <Manifest Include="$(_res)data.sync.app.manifest" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(_res)data.synch.res.h" />
-    <ResourceCompile Include="$(_res)data.synch.res.rc">
+    <ClInclude Include="$(_res)data.sync.res.h" />
+    <ResourceCompile Include="$(_res)data.sync.res.rc">
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="$(_ico)data.synch_blue_512px.ico" />
+    <Image Include="$(_ico)data.sync_blue_512px.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

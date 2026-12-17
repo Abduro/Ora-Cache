@@ -4,8 +4,8 @@
 	This is data synchronization desktop test application's manifest file.
   -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-	<assemblyIdentity name="Data Synch App" processorArchitecture="*" version="1.0.1.3" type="win32"/>
-	<description>Data Synch App</description>
+	<assemblyIdentity name="Data Sync App" processorArchitecture="*" version="1.0.1.3" type="win32"/>
+	<description>Data Sync App</description>
 		<dependency>
 			<dependentAssembly>
 				<assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>

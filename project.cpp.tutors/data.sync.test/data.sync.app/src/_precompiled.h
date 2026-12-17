@@ -26,7 +26,7 @@
 #pragma warning(disable: 4481)  // nonstandard extension used: override specifier 'override';
 #pragma warning(disable: 4996)  // security warning: function or variable may be unsafe;
 
-#include "data.synch.defs.h"
+#include "data.sync.defs.h"
 
 #ifdef _DEBUG
 	#define _CRTDBG_MAP_ALLOC

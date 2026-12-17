@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.35826.109
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "data.synch.app", "data.synch.app\data.synch.app.vcxproj", "{00000C13-4441-5441-5359-4E4348415050}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "data.sync.app", "data.sync.app\data.sync.app.vcxproj", "{00000C13-4441-5441-5359-4E4348415050}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,6 +25,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {00000C13-EEEE-BBBB-6667-000000000123} 
+		SolutionGuid = {00000C13-EEEE-BBBB-6667-000000000123}
 	EndGlobalSection
 EndGlobal

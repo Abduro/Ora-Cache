@@ -3,7 +3,7 @@
 	This is data synchronization desktop test app resource script file.
 */
 #include <winresrc.h>
-#include "data.synch.res.h"
+#include "data.sync.res.h"
 
 /* https://learn.microsoft.com/en-us/windows/win32/intl/language-identifier-constants-and-strings ;
    https://learn.microsoft.com/en-us/windows/win32/intl/language-identifiers ;
@@ -33,16 +33,16 @@ BEGIN
 	BLOCK "StringFileInfo" {   // https://learn.microsoft.com/en-us/windows/win32/menurc/stringfileinfo-block ;
 		BLOCK "040904B0" {     // 0x0409 (U.S. English) | 0x04B0 (Unicode);
 #if defined(WIN64)
-			VALUE "Comments"        , "Data Synch GUI App (64-bit)"
+			VALUE "Comments"        , "Data Sync GUI App (64-bit)"
 #else
-			VALUE "Comments"        , "Data Synch GUI App (32-bit)"
+			VALUE "Comments"        , "Data Sync GUI App (32-bit)"
 #endif
 			VALUE "CompanyName"     , "The Moon Wanderer"
 			VALUE "FileVersion"     , "1.0.0.1"
-			VALUE "FileDescription" , "Data Synch GUI desktop application."
-			VALUE "InternalName"    , "Data Synch Project"
+			VALUE "FileDescription" , "Data Sync GUI desktop application."
+			VALUE "InternalName"    , "Data Sync Project"
 			VALUE "LegalCopyright"  , "Tech_dog (c) 3 days after tommorow;"
-			VALUE "OriginalFilename", "data.sych.app.exe"
+			VALUE "OriginalFilename", "data.sync.app.exe"
 			VALUE "ProductName"     , "Tutorials"
 			VALUE "ProductVersion"  , "1.0.0.1"
 	}}
@@ -56,14 +56,14 @@ END
 
 // https://learn.microsoft.com/en-us/windows/win32/menurc/bitmap-resource ;
 // https://learn.microsoft.com/en-us/windows/win32/menurc/icon-resource ;
-IDR_APP_ICO ICON    "data.synch_blue_1024px.ico"
+IDR_APP_ICO ICON    "data.sync_blue_0512px.ico"
 
 // https://learn.microsoft.com/en-us/style-guide/capitalization?source=docs ;
 STRINGTABLE {
 #if defined(WIN64)
-	IDS_APP_CAP  "Data Synch App (64-bit)"
+	IDS_APP_CAP  "Data Sync App (64-bit)"
 #else
-	IDS_APP_CAP  "Data Synch App (32-bit)"
+	IDS_APP_CAP  "Data Sync App (32-bit)"
 #endif
 }
 
@@ -76,4 +76,4 @@ STRINGTABLE {
    https://blogs.msdn.microsoft.com/junfeng/2007/06/26/rt_manifest-resource-and-isolation_aware_enabled/
 */
 
-CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST data.synch.app.manifest
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST data.sync.app.manifest

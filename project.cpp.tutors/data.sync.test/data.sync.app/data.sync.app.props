@@ -4,7 +4,7 @@
 	This is files' synchronization tool application project include property page declaration file;
   -->
 <Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-	<Import Project="..\data.synch.props"/>
+	<Import Project="..\data.sync.props"/>
 	<PropertyGroup>
 		<Geo_2D>$(Ebo_pack)ms.win\uix\geometry\2D\</Geo_2D>
 		<Color>$(Ebo_pack)ms.win\uix\draw\color\</Color>
