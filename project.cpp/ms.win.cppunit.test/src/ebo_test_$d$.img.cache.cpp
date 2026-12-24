@@ -141,7 +141,7 @@ void CList::Create (void) {
 	const uint16_t n_delta = 2;
 
 	_out() += TString().Format (
-		_T("Input args:%ssize=[w:%u|h:%u](px)%scount=%d%sdelta=%d"), _p_new_line, size.cx, size.cy, _p_new_line, n_count, _p_new_line, n_delta
+		_T("Input args:%ssize=[w:%u|h:%u](px)%scount=%d%sdelta=%d"), predefs::_p_new_line, size.cx, size.cy, predefs::_p_new_line, n_count, predefs::_p_new_line, n_delta
 	);
 
 	if (__failed(this->m_list.Create(size, n_count, n_delta)))

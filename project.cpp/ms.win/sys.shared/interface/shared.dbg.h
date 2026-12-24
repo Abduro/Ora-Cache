@@ -42,7 +42,7 @@ namespace shared { namespace dbg {
 	// debug messages cannot be sent to the test case console output window, but for running test cases it would be helpful to see all trace messages there;
 	// the trace output and test console wrapper is not thread safe yet;
 	interface ITestOutput {
-		virtual void Write (_pc_sz _p_msg) { _p_msg; }
+		virtual void ITst_Write (_pc_sz _p_msg) { _p_msg; }
 	};
 
 	class CTrace {

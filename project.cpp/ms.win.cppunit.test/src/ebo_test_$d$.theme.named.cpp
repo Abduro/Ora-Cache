@@ -111,7 +111,7 @@ void CState::Set (void) {
 		_T("Input:"
 		"%smarker/ID: %u;"
 		"%sname: %s;"
-		"%scolor: %s;"), _p_new_line, e_state, _p_new_line,(_pc_sz) cs_name, _p_new_line, (_pc_sz) cs_color
+		"%scolor: %s;"), predefs::_p_new_line, e_state, predefs::_p_new_line,(_pc_sz) cs_name, predefs::_p_new_line, (_pc_sz) cs_color
 	);
 
 	this->m_state.Id(e_state, false);

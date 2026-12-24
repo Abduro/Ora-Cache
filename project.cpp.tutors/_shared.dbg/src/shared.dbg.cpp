@@ -113,7 +113,7 @@ void CTrace::Out_$ (const e_category _e_cat, _pc_sz _p_sz_format, ...) {
 
 	TSafe_Lock();
 	if (_impl::m_test_out)
-		_impl::m_test_out->Write((_pc_sz) cs_out);
+		_impl::m_test_out->ITst_Write((_pc_sz) cs_out);
 
 	va_end  (args_);
 }
@@ -130,7 +130,7 @@ void CTrace::Out_0 (_pc_sz _lp_sz_fmt, ...) {
 
 	TSafe_Lock();
 	if (_impl::m_test_out)
-		_impl::m_test_out->Write((_pc_sz) cs_out);
+		_impl::m_test_out->ITst_Write((_pc_sz) cs_out);
 
 	va_end  (args_);
 }
@@ -154,7 +154,7 @@ void CTrace::Out_0 (const e_category _e_cat, _pc_sz _lp_sz_fmt, ...) { // perhap
 
 	TSafe_Lock();
 	if (_impl::m_test_out)
-		_impl::m_test_out->Write((_pc_sz) cs_out);
+		_impl::m_test_out->ITst_Write((_pc_sz) cs_out);
 
 	va_end  (args_);
 }
@@ -178,7 +178,7 @@ void CTrace::Out_2 (const e_category _e_cat, _pc_sz _p_cls, _pc_sz _p_method, _p
 
 	TSafe_Lock();
 	if (_impl::m_test_out)
-		_impl::m_test_out->Write((_pc_sz) cs_out);
+		_impl::m_test_out->ITst_Write((_pc_sz) cs_out);
 
 	va_end  (args_);
 }
@@ -202,7 +202,7 @@ void CTrace::Out_3 (const e_category _e_cat, _pc_sz _p_nm_space, _pc_sz _p_cls, 
 
 	TSafe_Lock();
 	if (_impl::m_test_out)
-		_impl::m_test_out->Write((_pc_sz) cs_out);
+		_impl::m_test_out->ITst_Write((_pc_sz) cs_out);
 
 	va_end  (args_);
 }

@@ -21,8 +21,8 @@ namespace ebo { namespace boo { namespace gui {
 	using CAtom = ex_ui::popup::CAtom;
 	using CWnd  = ebo::boo::gui::CWnd;
 
-	using IWaitable_Events = shared::common::IWaitable_Events;
-	using CStdTimer = shared::common::CStdTimer;
+	using IWaitable_Events = shared::common::timers::IWaitable_Events;
+	using CStdTimer = shared::common::timers::CProcTimer;
 
 	using TString = TStringEx;
 

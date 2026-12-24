@@ -118,7 +118,7 @@ void CDataProvider::LoadFile (void) {
 
 	CString cs_image_0 = case_0.Get_path(CTestCase_0::e_images::e_no_0);
 
-	_out() += TString().Format(_T("The path to the image file: %s%s"), _p_new_line, (_pc_sz) cs_image_0);
+	_out() += TString().Format(_T("The path to the image file: %s%s"), predefs::_p_new_line, (_pc_sz) cs_image_0);
 
 	if (__failed(this->m_prov.Load((_pc_sz) cs_image_0)))
 		_out() += this->m_prov.Error().Print(TError::e_print::e_req);

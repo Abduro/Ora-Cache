@@ -3,6 +3,7 @@
 	This is Ebo Pack shared menu message handler interface implementation file;
 */
 #include "handler.menu.h"
+#include "shared.dbg.h"
 
 using namespace ex_ui::message::handlers;
 using namespace ex_ui::message::handlers::menu;

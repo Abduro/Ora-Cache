@@ -9,6 +9,7 @@
 
 namespace ex_ui { namespace controls { namespace storage {
 
+	using namespace ::ex_ui::controls;
 	using CRoot_base = ::shared::sys_core::storage::CRoot;
 
 	class CRoot : public CRoot_base { typedef CRoot_base TBase;

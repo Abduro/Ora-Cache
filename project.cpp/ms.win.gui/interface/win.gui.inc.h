@@ -13,6 +13,7 @@
 
 #pragma region __shared_&_sys_core__
 #include "sys.error.h"
+#include "shared.dbg.h"
 #include "shared.preproc.h"
 #include "shared.string.h"
 #include "shared.types.h"

@@ -181,7 +181,7 @@ void CLogger::Out (_pc_sz _lp_sz_text) const {
 	this->m_cache.Clear();
 }
 
-void CLogger::Write (_pc_sz _p_msg) {
+void CLogger::ITst_Write (_pc_sz _p_msg) {
 	_p_msg;
 	if (this->Cached().Locked())
 		return;

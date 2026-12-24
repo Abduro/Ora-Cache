@@ -9,6 +9,7 @@
 #include <atlwin.h>
 #include <CppUnitTest.h>
 
+#include "shared.dbg.h"
 #include "shared.preproc.h"
 #include "shared.string.h"
 #include "shared.types.h"

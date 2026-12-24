@@ -212,7 +212,7 @@
     <ClCompile Include="$(_1)ebo_test_$d$.img.prov.cpp" />
     <ClInclude Include="$(_1)ebo_test_$d$.img.stream.h" />
     <ClCompile Include="$(_1)ebo_test_$d$.img.stream.cpp" />
- <!--ClInclude Include="$(_1)ebo_test_$d$.picture.h" />
+    <!--ClInclude Include="$(_1)ebo_test_$d$.picture.h" />
     <ClCompile Include="$(_1)ebo_test_$d$.picture.cpp" /-->
   </ItemGroup>
   <ItemGroup>

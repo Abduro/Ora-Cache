@@ -177,7 +177,7 @@ void CRegistry::Get_State (void) {
 	CString cs_path = TRouter().Element(theme.Palette().Id(), theme.Part(), theme.Element());
 	_out() += _T("Gets value of one specific state object:");
 	_out() += TStringEx().Format(_T("*before*: %s"), (_pc_sz) target.Print(e_print::e_all));
-	_out() += TStringEx().Format(_T("Input: %spath: %s;%sstate:%s;"), _p_new_line, (_pc_sz) cs_path, _p_new_line, (_pc_sz) TPrint::Out(theme.State()));
+	_out() += TStringEx().Format(_T("Input: %spath: %s;%sstate:%s;"), predefs::_p_new_line, (_pc_sz) cs_path, predefs::_p_new_line, (_pc_sz) TPrint::Out(theme.State()));
 
 	if (__failed(this->m_storage.Value((_pc_sz) cs_path, theme.State(), target)))
 		_out() += this->m_storage.Error().Print(TError::e_print::e_req);

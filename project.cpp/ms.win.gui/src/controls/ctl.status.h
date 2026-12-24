@@ -12,8 +12,10 @@
 namespace ebo { namespace boo { namespace gui { namespace ctl {
 
 	using CSta_bar = ex_ui::controls::sfx::status::CControl;
+	using IWaitable_Events = shared::common::timers::IWaitable_Events;
+	using CProcTimer = shared::common::timers::CProcTimer;
 
-	class CStatus : private shared::common::IWaitable_Events {
+	class CStatus : private IWaitable_Events {
 	public:
 		 CStatus (void); CStatus (const CStatus&) = delete; CStatus (CStatus&&) = delete;
 		~CStatus (void);
@@ -40,7 +42,7 @@ namespace ebo { namespace boo { namespace gui { namespace ctl {
 		CStatus& operator = (const CStatus&) = delete; CStatus& operator = (CStatus&&) = delete;
 		CError   m_error;
 		CSta_bar m_status;
-		shared::common::CStdTimer m_timer;
+		CProcTimer m_timer;
 	};
 
 }}}}

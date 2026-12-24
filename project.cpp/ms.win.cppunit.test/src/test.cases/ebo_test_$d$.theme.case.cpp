@@ -250,7 +250,7 @@ err_code CTestCase_0::Set_path (void) {
 	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
-	_out() += TStringEx().Format(_T("The path to image folder: %s%s"), _p_new_line, (_pc_sz) this->m_folder);
+	_out() += TStringEx().Format(_T("The path to image folder: %s%s"), predefs::_p_new_line, (_pc_sz) this->m_folder);
 
 	_out()();
 

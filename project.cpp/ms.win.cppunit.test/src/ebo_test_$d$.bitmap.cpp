@@ -21,9 +21,8 @@ void CDibSection::_ctor (void) {
 }
 
 void CDibSection::Create (void) {
-	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-	_out() += TStringEx().Format(_T("*befor*: %s"), (_pc_sz) this->m_dib.Print(e_print::e_all));
+	_out() += TStringEx().Format(_T("*before*: %s"), (_pc_sz) this->m_dib.Print(e_print::e_all));
 
 	const HDC h_screen = ::GetDC(nullptr); // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdc ;
 	const t_size size{16,16};
@@ -31,7 +30,7 @@ void CDibSection::Create (void) {
 	CString cs_hdc = TStringEx().__address_of(h_screen, _T("0x%08x"));
 	CString cs_size = TStringEx().Format(_T("w|h:%d|%d (px)"), size.cx, size.cy);
 
-	_out() += TStringEx().Format(_T("Input params:%sh_scr=%s%ssize=%s"), _p_new_line, (_pc_sz) cs_hdc, _p_new_line, (_pc_sz) cs_size);
+	_out() += TStringEx().Format(_T("Input params:%sh_scr=%s%ssize=%s"), predefs::_p_new_line, (_pc_sz) cs_hdc, predefs::_p_new_line, (_pc_sz) cs_size);
 
 	if (__failed(this->m_dib.Create(h_screen, size)))
 		_out() += this->m_dib.Error().Print(TError::e_print::e_req);

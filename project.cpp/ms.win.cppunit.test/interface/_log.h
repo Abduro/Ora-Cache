@@ -103,30 +103,32 @@ namespace ebo { namespace boo { namespace test {
 
 	class CLogger : public ::shared::dbg::ITestOutput {
 	public:
-		 CLogger (void) = default;
-		 CLogger (const CLogger&) = delete;
-		 CLogger (CLogger&&) = delete;
-		~CLogger (void) = default;
+		CLogger (void); CLogger (const CLogger&) = delete; CLogger (CLogger&&) = delete; ~CLogger (void) = default;
 
-	public:
+		void ITst_Write (_pc_sz _p_msg) override final; // virtual method(s) go(es) first: ITestOutput interface method;
+		const
+		CCache&  Cached (void) const;   // gets a reference to cached strings (ro);
+		CCache&  Cached (void)      ;   // gets a reference to cached strings (rw);
+
+		void  Clear (void);  // clears cached strings' buffer;
+		const
+		CLog_Opts& Opts(void) const;
+		CLog_Opts& Opts(void) ;
+		/*query to Gemini: Is the method WriteMessage of CppUnitTestFramework::Logger class is thread safe?
+		  No, Microsoft::VisualStudio::CppUnitTestFramework::Logger::WriteMessage is not documented or guaranteed to be thread-safe.
+		  The conformation for defect:
+		  https://developercommunity.visualstudio.com/t/Logger::WriteMessage-of-the-C-Unit-Tes/10782399
+		*/
+		void Out (const CString&) const;
+		void Out (_pc_sz _lp_sz_text) const;
+
 		// https://en.cppreference.com/w/cpp/utility/format/spec ;
 		// https://learn.microsoft.com/en-us/cpp/c-runtime-library/format-specification-syntax-printf-and-wprintf-functions ;
 		_pc_sz   Pattern (void) const;
 		bool     Pattern (_pc_sz _pat); // returns true in case when input arg not empty; no check of format specifications yet;
 
-		const
-		CCache&  Cached (void) const;   // gets a reference to cached strings (ro);
-		CCache&  Cached (void)      ;   // gets a reference to cached strings (rw);
-
-	public:
-		void Out (const CString&) const;
-		void Out (_pc_sz _lp_sz_text) const;
-		const
-		CLog_Opts& Opts(void) const;
-		CLog_Opts& Opts(void) ;
-
-	public: // https://en.cppreference.com/w/cpp/language/operators ;
-	        // https://en.cppreference.com/w/cpp/language/user_literal ;	
+		// https://en.cppreference.com/w/cpp/language/operators ;
+		// https://en.cppreference.com/w/cpp/language/user_literal ;	
 		CLogger& operator = (const CLogger&) = delete;
 		CLogger& operator = (CLogger&&) = delete;
 
@@ -140,14 +142,15 @@ namespace ebo { namespace boo { namespace test {
 
 		CLogger& operator +=(const CString& cs_out) ;     // appends the input string object to the cache; [for simplicity of input];
 		CLogger& operator +=(_pc_sz _p_sz_out) ;          // appends the raw text to the cache; [for simplicity of input];
+		CLogger& operator +=(TError&);           // appends the error object content;
 
-	public:
 		CLogger& operator >>(_pc_sz _lp_sz_pat); // sets the pattern string;
 
 		operator CCache& (void);
-
 		const
-		CLogger& operator()(void) const; // it is the shortcut for cached strings class functor operator;
+		CLogger& operator()(void) const;         // it is the shortcut for cached strings class functor operator;
+		CLogger& operator()(const bool _b_verb); // allows/disallows adding messages to the cache;
+		CLogger& operator()(TError&);            // adds error message regardless the verbose option, because any error is always important;
 
 	private:
 		CString   m_pattern; // not used yet;

@@ -51,7 +51,7 @@ err_code CTestCase_01::Load_image (const e_images _e_image, TResult& _result) co
 
 	CString cs_image_0 = case_0.Get_path(CTestCase_0::e_images::e_no_0);
 
-	_out() += TString().Format(_T("The path to the image file: %s%s"), _p_new_line, (_pc_sz) cs_image_0);
+	_out() += TString().Format(_T("The path to the image file: %s%s"), predefs::_p_new_line, (_pc_sz) cs_image_0);
 
 	CDataProv provider;
 

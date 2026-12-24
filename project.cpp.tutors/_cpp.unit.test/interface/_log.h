@@ -75,13 +75,9 @@ namespace ebo { namespace boo { namespace test {
 
 	class CLogger : public shared::dbg::ITestOutput {
 	public:
-		 CLogger (void); CLogger (const CLogger&) = delete; CLogger (CLogger&&) = delete; ~CLogger (void) = default;
+		CLogger (void); CLogger (const CLogger&) = delete; CLogger (CLogger&&) = delete; ~CLogger (void) = default;
 
-	public:
-		// https://en.cppreference.com/w/cpp/utility/format/spec ;
-		// https://learn.microsoft.com/en-us/cpp/c-runtime-library/format-specification-syntax-printf-and-wprintf-functions ;
-		_pc_sz   Pattern (void) const;
-		bool     Pattern (_pc_sz _pat); // returns true in case when input arg not empty; no check of format specifications yet;
+		void ITst_Write (_pc_sz _p_msg) override final; // virtual method(s) go(es) first: ITestOutput interface method;
 
 		const
 		CCache&  Cached (void) const;   // gets a reference to cached strings (ro);
@@ -97,8 +93,13 @@ namespace ebo { namespace boo { namespace test {
 		void Out (const CString&) const;
 		void Out (_pc_sz _lp_sz_text) const;
 		
-	public: // https://en.cppreference.com/w/cpp/language/operators ;
-	        // https://en.cppreference.com/w/cpp/language/user_literal ;	
+		// https://en.cppreference.com/w/cpp/utility/format/spec ;
+		// https://learn.microsoft.com/en-us/cpp/c-runtime-library/format-specification-syntax-printf-and-wprintf-functions ;
+		_pc_sz   Pattern (void) const;
+		bool     Pattern (_pc_sz _pat); // returns true in case when input arg not empty; no check of format specifications yet;
+
+		// https://en.cppreference.com/w/cpp/language/operators ;
+		// https://en.cppreference.com/w/cpp/language/user_literal ;	
 		CLogger& operator = (const CLogger&) = delete;
 		CLogger& operator = (CLogger&&) = delete;
 
@@ -116,9 +117,6 @@ namespace ebo { namespace boo { namespace test {
 		const
 		CLogger& operator()(void) const;           // it is the shortcut for cached strings class functor operator;
 		CLogger& operator()(const bool _b_verb);   // allows/disallows adding messages to the cache;
-
-		void Write (_pc_sz _p_msg) override final; // ITestOutput interface method;
-
 		CLogger& operator()(TError&);              // adds error message regardless the verbose option, because any error is always important;
 
 	private:

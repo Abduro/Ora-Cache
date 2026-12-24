@@ -39,7 +39,7 @@ using namespace ebo::boo::gui::_impl;
 /////////////////////////////////////////////////////////////////////////////
 
 CStatus:: CStatus (void) : m_timer(*this) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited; }
-CStatus::~CStatus (void) { if (m_timer.IsValid()) m_timer.Destroy(); }
+CStatus::~CStatus (void) { if (m_timer.Is_valid()) m_timer.Destroy(); }
 
 err_code  CStatus::At_1st(void) {
 	this->m_error <<__METHOD__<<__s_ok;

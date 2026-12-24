@@ -158,7 +158,7 @@ namespace ebo { namespace boo { namespace test { namespace memory { namespace _i
 			}
 
 			_out() += TStringEx().Format (_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-			_out() += TStringEx().Format (_T("Target file %s%s is created;"), _p_new_line, (_pc_sz) this->Get_path()) ;
+			_out() += TStringEx().Format (_T("Target file %s%s is created;"), predefs::_p_new_line, (_pc_sz) this->Get_path()) ;
 
 			if (__failed(_h_file.Attach( h_file, true )))
 				return this->m_error = _h_file.Error();
@@ -277,7 +277,7 @@ void CHeap::GetWhere (void) {
 	bool b_on_stack  = THeap::Is_stack (this);
 
 	_out() += TString().Format(_T("Checks where the 'this' pointer resides: %son_heap=%s;on_stack=%s;"),
-		_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
+		predefs::_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
 
 	CLocal cls_loc;
 
@@ -285,7 +285,7 @@ void CHeap::GetWhere (void) {
 	b_on_stack  = THeap::Is_stack (&cls_loc);
 
 	_out() += TString().Format(_T("Checks where the variable of method scope resides: %son_heap=%s;on_stack=%s;"),
-		_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
+		predefs::_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
 
 	CLocal* p_local = new CLocal;
 
@@ -293,7 +293,7 @@ void CHeap::GetWhere (void) {
 	b_on_stack  = THeap::Is_stack (p_local);
 
 	_out() += TString().Format(_T("Checks where the dynamically created object resides: %son_heap=%s;on_stack=%s;"),
-		_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
+		predefs::_p_new_line, TString().Bool(b_is_alloca), TString().Bool(b_on_stack));
 
 	delete p_local; p_local = nullptr;
 
@@ -440,7 +440,7 @@ void CMemAlloc:: Truncate (void) {
 	}
 
 	TString cs_exceed (_T("0|1|2|3|4|5|6|7|8|9|a|b|c|d|f"));
-	_out() += TStringEx().Format(_T("Writing the data with exceeded size:%s%s (%d bytes)"), _p_new_line, (_pc_sz) cs_exceed, cs_exceed.Bytes());
+	_out() += TStringEx().Format(_T("Writing the data with exceeded size:%s%s (%d bytes)"), predefs::_p_new_line, (_pc_sz) cs_exceed, cs_exceed.Bytes());
 
 	err_code n_result = this->m_alloca.Content().Write((_pc_sz)cs_exceed);
 	if (__failed(n_result)) {
