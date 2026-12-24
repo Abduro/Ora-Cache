@@ -16,6 +16,10 @@ namespace data { namespace sync { namespace app { using namespace ::data::sync::
 
 }}}
 
+/*D  A  T  A  S  Y  N  C  A  P  P
+  44 41 54 41 53 59 4E 43 41 50 50 >> {********-**44-4154-4153-594E43415050} (this project GUID part);
+*/
+
 #pragma comment(lib, "color_v15.lib")          // complementary colors;
 #pragma comment(lib, "ctl.base_v15.lib")       // user control base;
 #pragma comment(lib, "gdi.zbuf_v15.lib")       // in-memory device context for GUI elements;

@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.35826.109
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "data.sync.app", "data.sync.app\data.sync.app.vcxproj", "{00000C13-4441-5441-5359-4E4348415050}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "data.sync.app", "data.sync.app\data.sync.app.vcxproj", "{00000C13-EE44-4154-4153-594E43415050}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,14 +12,14 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{00000C13-4441-5441-5359-4E4348415050}.Debug|x64.ActiveCfg = Debug|x64
-		{00000C13-4441-5441-5359-4E4348415050}.Debug|x64.Build.0 = Debug|x64
-		{00000C13-4441-5441-5359-4E4348415050}.Debug|x86.ActiveCfg = Debug|Win32
-		{00000C13-4441-5441-5359-4E4348415050}.Debug|x86.Build.0 = Debug|Win32
-		{00000C13-4441-5441-5359-4E4348415050}.Release|x64.ActiveCfg = Release|x64
-		{00000C13-4441-5441-5359-4E4348415050}.Release|x64.Build.0 = Release|x64
-		{00000C13-4441-5441-5359-4E4348415050}.Release|x86.ActiveCfg = Release|Win32
-		{00000C13-4441-5441-5359-4E4348415050}.Release|x86.Build.0 = Release|Win32
+		{00000C13-EE44-4154-4153-594E43415050}.Debug|x64.ActiveCfg = Debug|x64
+		{00000C13-EE44-4154-4153-594E43415050}.Debug|x64.Build.0 = Debug|x64
+		{00000C13-EE44-4154-4153-594E43415050}.Debug|x86.ActiveCfg = Debug|Win32
+		{00000C13-EE44-4154-4153-594E43415050}.Debug|x86.Build.0 = Debug|Win32
+		{00000C13-EE44-4154-4153-594E43415050}.Release|x64.ActiveCfg = Release|x64
+		{00000C13-EE44-4154-4153-594E43415050}.Release|x64.Build.0 = Release|x64
+		{00000C13-EE44-4154-4153-594E43415050}.Release|x86.ActiveCfg = Release|Win32
+		{00000C13-EE44-4154-4153-594E43415050}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

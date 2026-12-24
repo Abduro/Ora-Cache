@@ -8,14 +8,18 @@
 
 namespace ebo { namespace boo { namespace test {
 
+	namespace predefs {
 	static _pc_sz _p_pfx = _T("\t\t");         // the indentation at the start of the line;
 	static _pc_sz _p_sfx = _T("\n");           // new line only;
 	static _pc_sz _p_new_line = _T("\n\t\t");  // new line with indentation;
 
 	static _pc_sz _p_new_ln = _T("\n\t\t");    // just playing with names;
+	}
+	using TParts  = ::shared::common::TParts;  // text lines actually; 
+	using TCached = ::shared::common::TParts;  // buffered text for cache output;
 
-	using TParts  = shared::common::TParts;    // text lines actually; 
-	using TCached = shared::common::TParts;    // buffered text for cache output;
+	using CChrono = ::shared::common::timers::CChrono;
+	using CChrono_auto = shared::common::timers::CChrono_auto;
 
 	class CCache {
 	public:
@@ -24,11 +28,13 @@ namespace ebo { namespace boo { namespace test {
 		 CCache (CCache&&) = delete;
 		~CCache (void);
 
-	public:
 		void  Clear(void);
 
 		const TCached& Get (void) const; // gets a reference to a vector of buffered strings (ro); 
 		      TCached& Get (void)      ; // gets a reference to a vector of buffered strings (rw);
+		const
+		bool&  Locked (void) const;      // gets a reference to the lock flag of this cache (ro); 'true' means: add message - 'no', otherwise 'yes';
+		bool&  Locked (void) ;           // gets a reference to the lock flag of this cache (rw); 'true' means: add message - 'no', otherwise 'yes';
 
 		_pc_sz Prefix (void) const;      // gets a prefix string that is inserted before each element of the buffer;
 		void   Prefix (_pc_sz)   ;       // sets a prefix string, it can be equal to null or be empty; '\t' (default);
@@ -37,8 +43,7 @@ namespace ebo { namespace boo { namespace test {
 		void   Suffix (_pc_sz)   ;       // sets a suffix string, it can be equal to null or be empty; '\n' (default);
 
 		void   Output (void) const;
-
-	public:
+#pragma region opers
 		CCache& operator = (const CCache&) = delete;
 		CCache& operator = (CCache&&) = delete;
 
@@ -48,13 +53,23 @@ namespace ebo { namespace boo { namespace test {
 		CCache& operator +=(_pc_sz _p_out ); // appends a raw text to this cache;
 		CCache& operator +=(const CString&); // appends a string object to this cache;
 		CCache& operator +=(const TParts&);  // appends words i.e. parts of the sentence(s) that can be differ to multiple lines by a separator;
+		CCache& operator +=(TError&);        // appends error object content; *important*: verbose mode does *not* affect the error output;
 		const
-		CCache& operator()(void) const;
-
+		CCache& operator()(void) const;      // ouputs this cache content to 'Test' ouput panel;
+		CCache& operator ()(const bool _b_verb); // if '_b_verb' is 'true' there's no lock for adding a message, otherwise the lock is turned on;
+		operator bool (void) const;          // returns current lock status of this cache;
+#pragma endregion
 	private:
+		bool     m_locked; // the flag for indicating the block of adding new messages to this cache; is set to 'false' by default;
 		TCached  m_strings;
 		CString  m_prefix ;
 		CString  m_suffix ;
+	};
+
+	class CIndent_auto {
+	public:
+		CIndent_auto (void); CIndent_auto (const CIndent_auto&) = delete; CIndent_auto (CIndent_auto&&) = delete; ~CIndent_auto (void);
+		operator _pc_sz (void) const;
 	};
 
 	class CLog_Opts {
@@ -86,7 +101,7 @@ namespace ebo { namespace boo { namespace test {
 		uint32_t m_accepted;  // this is the set of accepted options for applying to log output content format;
 	};
 
-	class CLogger {
+	class CLogger : public ::shared::dbg::ITestOutput {
 	public:
 		 CLogger (void) = default;
 		 CLogger (const CLogger&) = delete;

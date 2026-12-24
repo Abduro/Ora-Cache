@@ -3,21 +3,70 @@
 	This is Ebo Pack UIX libs unit test logger interface implementation file.
 */
 #include "_log.h"
+#include <mutex>
 
 using namespace ebo::boo::test;
 
-/////////////////////////////////////////////////////////////////////////////
+typedef ::std::lock_guard<std::recursive_mutex> TGuard;
+static  ::std::recursive_mutex the_lock;
 
-CCache:: CCache (void) : m_prefix(_T("\t")), m_suffix(_T("\n")) {}
+#define TSafe_Log() shared::sys_core::TGuard locker(shared::sys_core::the_lock);
+
+namespace ebo { namespace boo { namespace test { namespace _impl {
+
+	class CIndent {
+	public:
+		CIndent (const CIndent&) = delete; CIndent (CIndent&&) = delete; ~CIndent (void) = default;
+		CIndent (void) : m_value(1) {
+			this->m_indent.Format(_T("%*c"), this->m_value, _T('\t'));
+		}
+
+		void operator ++(int) { this->m_value += 1; this->m_indent.Format(_T("%*c"), this->m_value, _T('\t')); }
+		void operator --(int) { if (this->m_value > 0) m_value -= 1; this->m_indent.Format(_T("%*c"), this->m_value, _T('\t')); }
+
+		CIndent& operator += (const uint32_t _u_steps) {
+			this->m_value += _u_steps; this->m_indent.Empty();
+			for (uint32_t i_ = 0; i_ < this->m_value; i_++)
+				this->m_indent +=  _T("\t");
+			return *this;
+		}
+		CIndent& operator -= (const uint32_t _u_steps) {
+			if (this->m_value >= _u_steps)
+				this->m_value -= _u_steps;
+			this->m_indent.Empty();
+			for (uint32_t i_ = 0; i_ < this->m_value; i_++)
+				this->m_indent +=  _T("\t");
+			return *this;
+		}
+
+		operator _pc_sz (void) const { return (_pc_sz) this->m_indent; }
+
+	private:
+		CIndent& operator = (const CIndent&) = delete; CIndent& operator = (CIndent&&) = delete;
+		uint32_t m_value ;
+		CString  m_indent;
+	};
+
+	CIndent& _get_indent (void) {
+		static CIndent indent; return indent;
+	}
+
+}}}}
+using namespace _impl;
+
+#pragma region cls::CCache{}
+
+CCache:: CCache (void) : m_prefix(_T("\t")), m_suffix(_T("\n")), m_locked(false) {}
 CCache::~CCache (void) {}
-
-/////////////////////////////////////////////////////////////////////////////
 
 void CCache::Clear(void) { this->m_strings.clear(); }
 
 const
 TCached& CCache::Get (void) const { return this->m_strings; }
 TCached& CCache::Get (void)       { return this->m_strings; }
+const
+bool&    CCache::Locked (void) const { TSafe_Log(); return this->m_locked; }
+bool&    CCache::Locked (void)       {  return this->m_locked; }
 
 _pc_sz   CCache::Prefix (void) const   { return this->m_prefix.GetString(); }
 void     CCache::Prefix (_pc_sz _prfx) { this->m_prefix = _prfx; }
@@ -38,30 +87,72 @@ void     CCache::Output (void) const {
 	for (size_t i_ = 0; i_ < this->m_strings.size(); i_++) {
 		const CString& cs_str = this->m_strings.at(i_);
 
-		cs_fmt.Format(_T("%s%s%s"), (b_prefix ? this->Prefix() : _T("")), cs_str.GetString(), (b_suffix ? this->Suffix() : _T("")));
+	//	cs_fmt.Format(_T("%s%s%s"), (b_prefix ? this->Prefix() : _T("")), cs_str.GetString(), (b_suffix ? this->Suffix() : _T("")));
+		cs_fmt.Format(_T("%s%s%s"), (_pc_sz)_get_indent(), cs_str.GetString(), (b_suffix ? this->Suffix() : _T("")));
 		cs_out += cs_fmt;
 	}
 
 	_out() << cs_out;
 }
 
-/////////////////////////////////////////////////////////////////////////////
+CCache&  CCache::operator +=(_pc_sz _p_out) {
+	if (false == this->Locked()) { TSafe_Log(); this->Get().push_back(CString(_p_out));} return *this;
+}
 
-CCache&  CCache::operator +=(_pc_sz _p_out) { this->Get().push_back(CString(_p_out)); return *this; };
+CCache&  CCache::operator +=(const CString& _str) {
+	if (false == this->Locked()) { TSafe_Log(); this->Get().push_back(_str);} return *this;
+}
 
-CCache&  CCache::operator +=(const CString& _str)   { this->Get().push_back(_str); return *this; }
-CCache&  CCache::operator +=(const TParts& _parts)  {
+CCache&  CCache::operator +=(const TParts& _parts)  { if (false == this->Locked()) 
 	// https://en.cppreference.com/w/cpp/container/vector/insert ;
+	TSafe_Log();
 	this->Get().insert(this->Get().end(), _parts.begin(), _parts.end());  // people saying there is no exception for catching, but maybe it's just words;
 	return *this;
+}
+CCache&  CCache::operator +=(TError& _err) {
+	TSafe_Log();
+	this->Get().push_back(_err.Print(TError::e_print::e_req)); return *this;
 }
 
 CCache&  CCache::operator <<(_pc_sz _lp_sz_prefix) { this->Prefix(_lp_sz_prefix); return *this; }
 CCache&  CCache::operator >>(_pc_sz _lp_sz_suffix) { this->Suffix(_lp_sz_suffix); return *this; }
 const
 CCache&  CCache::operator ()(void) const { this->Output(); return *this; }
+CCache&  CCache::operator ()(const bool _b_verb) { this->Locked() = !_b_verb; return *this; }
 
-/////////////////////////////////////////////////////////////////////////////
+CCache::operator bool (void) const { return this->Locked(); }
+
+#pragma endregion
+#pragma region cls::CIndent_auto{}
+
+CIndent_auto:: CIndent_auto (void) { _get_indent() += 1; }
+CIndent_auto::~CIndent_auto (void) { _get_indent() -= 1; }
+
+
+CIndent_auto::operator _pc_sz (void) const { return _get_indent(); }
+
+#pragma endregion
+#pragma region cls::CLog_Opts{}
+
+CLog_Opts:: CLog_Opts (void) : m_accepted(_accepted::e_none) {}
+CLog_Opts::~CLog_Opts (void) {}
+
+bool CLog_Opts::Get (_accepted _opt) const { return !!(_opt & this->m_accepted); }
+void CLog_Opts::Set (_accepted _opt, bool _b_set) {
+	if ( _b_set) this->m_accepted |= _opt;
+	if (!_b_set) this->m_accepted &=~_opt; // https://stackoverflow.com/questions/3920307/how-can-i-remove-a-flag-in-c ;)
+}
+
+CLog_Opts& CLog_Opts::operator +=(const CLog_Opts::_accepted _opt) {
+	this->Set(_opt, true );
+	return *this;
+}
+CLog_Opts& CLog_Opts::operator -=(const CLog_Opts::_accepted _opt) {
+	this->Set(_opt, false);
+	return *this;
+}
+
+#pragma endregion
 const
 CCache&  CLogger::Cached  (void) const { return this->m_cache; }
 CCache&  CLogger::Cached  (void)       { return this->m_cache; }
@@ -82,27 +173,15 @@ bool     CLogger::Pattern (_pc_sz _lp_sz_pat) {
 
 /////////////////////////////////////////////////////////////////////////////
 
-CLog_Opts:: CLog_Opts (void) : m_accepted(_accepted::e_none) {}
-CLog_Opts::~CLog_Opts (void) {}
+
 
 /////////////////////////////////////////////////////////////////////////////
 
-bool CLog_Opts::Get (_accepted _opt) const { return !!(_opt & this->m_accepted); }
-void CLog_Opts::Set (_accepted _opt, bool _b_set) {
-	if ( _b_set) this->m_accepted |= _opt;
-	if (!_b_set) this->m_accepted &=~_opt; // https://stackoverflow.com/questions/3920307/how-can-i-remove-a-flag-in-c ;)
-}
+
 
 /////////////////////////////////////////////////////////////////////////////
 
-CLog_Opts& CLog_Opts::operator +=(const CLog_Opts::_accepted _opt) {
-	this->Set(_opt, true );
-	return *this;
-}
-CLog_Opts& CLog_Opts::operator -=(const CLog_Opts::_accepted _opt) {
-	this->Set(_opt, false);
-	return *this;
-}
+
 
 /////////////////////////////////////////////////////////////////////////////
 

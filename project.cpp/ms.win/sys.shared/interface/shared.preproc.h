@@ -12,7 +12,7 @@
 #define __SPEC__  __FUNCTION__
 #endif
 
-namespace shared { namespace common {
+namespace shared { namespace common { using namespace ::shared::types;
 
 	class CPreprocessor {
 	public:

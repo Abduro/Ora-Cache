@@ -5,7 +5,6 @@
 	This is shared library common declaration file;
 */
 #include <atlbase.h>    // https://learn.microsoft.com/en-us/cpp/atl/reference/atl-classes ;
-#include <atltrace.h>   // used in shared debug classes;
 #pragma region __shared_str_ext
 #include <atlstr.h>
 #include <strsafe.h>    // ::StringCchVPrintfEx();
@@ -34,5 +33,12 @@ namespace std {
 #include <cstdint>
 #pragma endregion
 #include <stdint.h>
+
+	// https://en.cppreference.com/w/cpp/language/enum ;
+	enum class e_print : uint32_t {
+		e_all   = 0x0,  // prints out the class name and namespace path, class field value(s);
+		e_no_ns = 0x1,  // prints out as the option above, but no namespace path;
+		e_req   = 0x2   // prints out the class object field value(s) only;
+	};
 
 #endif/*_SHARED_DEFS_H_INCLUDED*/

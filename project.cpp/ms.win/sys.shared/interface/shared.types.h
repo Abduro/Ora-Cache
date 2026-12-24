@@ -5,19 +5,9 @@
 	This Ebo Pack shared data types declaration file;
 */
 #include "shared.defs.h"
-#include "shared.dbg.h"
 
 namespace shared { namespace types {
 
-#if defined(_DEBUG_)    // leads to error C2011: 'shared::types::e_print': 'unsigned enum' type redefinition ;
-	// https://en.cppreference.com/w/cpp/language/enum ;
-	enum class e_print : uint32_t {
-		e_all   = 0x0,  // prints out the class name and namespace path, class field value(s);
-		e_no_ns = 0x1,  // prints out as the option above, but no namespace path;
-		e_req   = 0x2   // prints out the class object field value(s) only;
-	};
-	CString e_print_to_str (void);
-#endif
 #if (1)
 	// these data types and structures are based on WinAPI, because the current implementation of Ebo Pack is intended for running under Windows OS;
 	// https://learn.microsoft.com/en-us/cpp/cpp/data-type-ranges ;
