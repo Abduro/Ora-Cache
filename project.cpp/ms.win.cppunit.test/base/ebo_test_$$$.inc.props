@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Created by Tech_dog (ebontrop@gmail.com) on 4-Apr-2024 at 10:09:08.175, UTC+7, Novosibirsk, Wednesday;
+	This is Ebo pack shared library unit test project include property page declaration file;
+-->
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<PropertyGroup><!--Node names must be unique and do not coincident with environment variable names neither system nor custom ones!-->
+		<Root Condition="'$(Root)'==''">..\..\</Root>
+		<Libs Condition="'$(Libs)'==''">$(Root)ms.win\</Libs>
+		<Shared Condition="'$(Shared)'==''">$(Libs)sys.shared\</Shared>
+		<Error Condition="'$(Error)'==''">$(Libs)sys.err.core\</Error>
+	</PropertyGroup>
+	<PropertyGroup>
+		<Tests Condition="'$(Tests)'==''">$(Root)ms.win.cppunit.test\</Tests>
+		<ThisTest Condition="'$(ThisTest)'==''">$(Tests)base\</ThisTest>
+	</PropertyGroup>
+	<PropertyGroup><!--this nodes must be specified directly in paths of project files!-->
+		<_0>$(ThisTest)interface\</_0>
+		<_1>$(ThisTest)src\</_1>
+		<_2>$(Shared)interface\</_2>
+		<_3>$(Error)interface\</_3>
+	</PropertyGroup>
+	<PropertyGroup>
+		<IncludePath>$(_0);$(_1);$(_2);$(_3);$(IncludePath)</IncludePath> <!--*important*::it does *not* work in c++ project file!-->
+	</PropertyGroup>
+</Project>

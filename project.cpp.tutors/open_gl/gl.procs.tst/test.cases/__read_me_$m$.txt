@@ -5,7 +5,7 @@ the matrix calculation especially for frustrum and projection can be made in dif
 (3) and finally by using OpenGL version 1.1 API; this way is the mostly important for testing under MS Windows Remote Desktop;
     but for this process some steps are required:
     the query to Google AI:
-    glMatrixMode returns error GL_INVALID_OPERATION but there neither glBegin nor glEnd is called under MS Window OpenGL ver 1.1
+    glMatrixMode returns error GL_INVALID_OPERATION but there neither glBegin nor glEnd is called under MS Windows OpenGL ver 1.1
     AI Overview
     The GL_INVALID_OPERATION error you are receiving from glMatrixMode typically indicates one of three common issues:
     (a) No Active OpenGL Rendering Context
