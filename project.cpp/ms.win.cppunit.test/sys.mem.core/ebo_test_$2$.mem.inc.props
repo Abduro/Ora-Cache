@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Created by Tech_dog (ebontrop@gmail.com) on 28-Aug-2024 at 09:29:39.099, UTC+4, Batumi, Wednesday;
+	This is Ebo pack shared memory management wrapper library unit test project include property page declaration file;
+-->
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<PropertyGroup><!--Node names must be unique and do not coincident with environment variable names neither system nor custom ones!-->
+		<Root   Condition="'$(Root)'==''"  >..\..\</Root>
+		<Libs   Condition="'$(Libs)'==''"  >$(Root)ms.win\</Libs>
+		<Shared Condition="'$(Shared)'==''">$(Libs)sys.shared\</Shared>
+		<Error  Condition="'$(Error)'==''" >$(Libs)sys.err.core\</Error>
+		<Memory Condition="'$(Memory)'==''">$(Libs)sys.mem.core\</Memory><!--This is the target being tested;-->
+	</PropertyGroup>
+	<PropertyGroup>
+		<Tests Condition="'$(Tests)'==''">$(Root)ms.win.cppunit.test\</Tests>
+		<TestBase Condition="'$(TestBase)'==''">$(Tests)base\</TestBase>
+		<_0>$(Shared)interface\</_0>
+		<_1>$(Error)interface\</_1>
+		<_2>$(Memory)interface\</_2>
+		<_3>$(TestBase)</_3>
+		<_4>$(TestBase)interface\</_4>
+		<!--*note*:
+		  all aliases, like $(_0),$(_1), is acceptable in vcxproj file, but specifying $(Shared) is not accepted,
+		  because it is not specified directly in 'ExternalDirs' node;
+		-->
+		<ExternalDirs>$(_0);$(_1);$(_2);$(TestBase);$(_4)</ExternalDirs>
+	</PropertyGroup>
+	<PropertyGroup>
+		<src>adapters\</src>
+		<shared>$(src)shared\</shared>
+		<InternalDirs>$(src);$(shared)</InternalDirs>
+	</PropertyGroup>
+	<PropertyGroup>
+		<IncludePath>$(ExternalDirs);$(InternalDirs);$(IncludePath)</IncludePath><!--*important*::it does *not* work in c++ project file!-->
+	</PropertyGroup>
+	<PropertyGroup>
+		<Build Condition="'$(Build)'==''">$(Root)x_build\vs\</Build>
+		<Ref_dir_old Condition="'$(Ref_dir_old)'==''">$(Build)ms.win\</Ref_dir_old>
+		<Ref_dir_new Condition="'$(Ref_dir_new)'==''">$(Libs)</Ref_dir_new>
+
+		<Prj_memory_name>sys.mem.core_v15.vcxproj</Prj_memory_name>
+
+		<Ref_to_memory Condition="Exists('$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)')">$(Ref_dir_new)sys.shared\$(Prj_memory_name)</Ref_to_memory>
+		<Ref_to_memory Condition="'$(Ref_to_memory)'==''">$(Ref_dir_old)$(Prj_memory_name)</Ref_to_memory>
+	</PropertyGroup>
+</Project>

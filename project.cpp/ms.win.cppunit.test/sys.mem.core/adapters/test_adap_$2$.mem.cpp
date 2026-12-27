@@ -1,24 +1,21 @@
 /*
-	Created by Tech_dog (ebontrop@gmail.com) on 28-Aug-2024 at 11:30:16.7885457, UTC+4, Batumi, Wednesday;
+	Created by Tech_dog (ebontrop@gmail.com) on 28-Aug-2024 at 11:30:16.788, UTC+4, Batumi, Wednesday;
 	This is Ebo Pack shared lib memory management base interface implementation file; 
 */
-#include "ebo_test_$2$.mem.h"
+#include "test_adap_$2$.mem.h"
 
-using namespace ebo::boo::test::memory;
+using namespace ::test::memory;
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma region cls::CBuffer{}
 
-CBuffer:: CBuffer (const bool _b_verb) : m_b_verb(_b_verb) {
+CBuffer::CBuffer (const bool _b_verb) : m_b_verb(_b_verb) {
 	if (this->m_b_verb) {
-		_out() += TLog_Acc::e_new_line;
 		_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 		_out()();
 	}
 }
 
 void CBuffer::_ctor (void) {
-
-	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	_out() += TStringEx().Format(_T("ctor: %s"), (_pc_sz) this->m_buffer.Print(e_print::e_all));
@@ -26,8 +23,6 @@ void CBuffer::_ctor (void) {
 }
 
 void CBuffer::Set (void) {
-
-	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	_out() += TStringEx().Format(_T("*before*: %s"), (_pc_sz) this->m_buffer.Print(e_print::e_all));
@@ -44,9 +39,9 @@ void CBuffer::Set (void) {
 	_out()();
 }
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma endregion
 
-namespace ebo { namespace boo { namespace test { namespace memory { namespace _impl {
+namespace test { namespace memory { namespace _impl {
 
 	static _pc_sz pc_sz_pat_crt = _T("Creating the memory block: %s;");
 	static _pc_sz pc_sz_pat_end = _T("Destroying the memory block: %s;");
@@ -59,7 +54,6 @@ namespace ebo { namespace boo { namespace test { namespace memory { namespace _i
 
 	public:
 		err_code Create (void) {
-			_out() += TLog_Acc::e_emp_line; // stupid approach; must be fixed;
 			_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 			this->m_error <<__METHOD__<<__s_ok;
@@ -77,7 +71,6 @@ namespace ebo { namespace boo { namespace test { namespace memory { namespace _i
 		}
 
 		err_code Destroy (void) {
-			_out() += _T("");
 			_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 			this->m_error <<__METHOD__<<__s_ok;
@@ -185,36 +178,27 @@ namespace ebo { namespace boo { namespace test { namespace memory { namespace _i
 		CError  m_error;
 		CString m_path ;   // this is the path to temporary file that is going to be created;
 	};
-}}}}}
+}}}
 
-using namespace ebo::boo::test::memory::_impl;
+using namespace ::test::memory::_impl;
 
-/////////////////////////////////////////////////////////////////////////////
+namespace test { namespace memory {
 
-namespace ebo { namespace boo { namespace test { namespace memory {
-
-CHandle:: CHandle (const bool _b_verb) : m_b_verb(_b_verb) {
+CHandle::CHandle (const bool _b_verb) : m_b_verb(_b_verb) {
 	if (this->m_b_verb) {
-		_out() += TLog_Acc::e_new_line;
 		_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 		_out()();
 	}
 }
 
 void CHandle::_ctor (void) {
-
-	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-
 	_out() += TStringEx().Format(_T("ctor: %s"), (_pc_sz) this->m_handle.Print(e_print::e_all));
 	_out()();
 }
 
 void CHandle::Clone (void) {
-
-	_out() += TLog_Acc::e_new_line;
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-
 	_out() += TStringEx().Format(_T("*before*: %s"), (_pc_sz) this->m_handle.Print(e_print::e_all));
 
 	THandle  source;
@@ -239,13 +223,12 @@ void CHandle::Clone (void) {
 	_out()();
 }
 
-}}}}
+}}
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma region cls::CHeap{}
 
-CHeap:: CHeap (const bool _b_verb) : m_b_verb(_b_verb) {
+CHeap::CHeap (const bool _b_verb) : m_b_verb(_b_verb) {
 	if (this->m_b_verb) {
-		_out() += TLog_Acc::e_new_line;
 		_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 		_out()();
 	}
@@ -269,8 +252,6 @@ void CHeap::GetWhere (void) {
 	private:
 		uint32_t m_data;
 	};
-
-	_out() += TLog_Acc::e_new_line;
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	bool b_is_alloca = THeap::Is_alloca(this);
@@ -300,19 +281,17 @@ void CHeap::GetWhere (void) {
 	_out()();
 }
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma endregion
+#pragma region cls::CMemAlloc{}
 
-CMemAlloc:: CMemAlloc (const bool _b_verb) : m_b_verb(_b_verb) {
+CMemAlloc::CMemAlloc (const bool _b_verb) : m_b_verb(_b_verb) {
 	if (this->m_b_verb) {
-		_out() += TLog_Acc::e_new_line;
 		_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 		_out()();
 	}
 }
 
-void CMemAlloc:: Life_Cycle (void) {
-
-	_out() += TLog_Acc::e_new_line;
+void CMemAlloc::Life_Cycle (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	CAlloc alloc(this->m_alloca);
@@ -329,9 +308,7 @@ void CMemAlloc:: Life_Cycle (void) {
 	_out()();
 }
 
-void CMemAlloc:: Locker (void) {
-
-	_out() += TLog_Acc::e_new_line;
+void CMemAlloc::Locker (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	CAlloc alloc(this->m_alloca);
@@ -367,9 +344,7 @@ void CMemAlloc:: Locker (void) {
 	_out()();
 }
 
-void CMemAlloc:: Realloc (void) {
-
-	_out() += TLog_Acc::e_emp_line;
+void CMemAlloc::Realloc (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	CAlloc alloc(this->m_alloca);
@@ -387,7 +362,6 @@ void CMemAlloc:: Realloc (void) {
 	if (this->m_alloca.Content().Error().Is())
 		_out() += this->m_alloca.Content().Error().Print(TError::e_req);
 	else {
-		_out() += _T(""); // just for adding the empty line in the output window;
 		_out() += TString().Format(_T("Content data: '%s' (%u bytes)"), (_pc_sz) cs_data, /*cs_data.Bytes()*/this->m_alloca.Size());
 	}
 	_pc_sz p_text_ex = _T("New text data plus a couple of chars");
@@ -424,9 +398,7 @@ void CMemAlloc:: Realloc (void) {
 	_out()();
 }
 
-void CMemAlloc:: Truncate (void) {
-
-	_out() += TLog_Acc::e_new_line;
+void CMemAlloc::Truncate (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	CAlloc alloc(this->m_alloca);
@@ -460,7 +432,8 @@ void CMemAlloc:: Truncate (void) {
 	_out()();
 }
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma endregion
+#pragma region cls::CNamed{}
 
 void CNamed::_ctor (void) {
 
@@ -472,9 +445,10 @@ void CNamed::_ctor (void) {
 	_out().Cached()();
 }
 
-/////////////////////////////////////////////////////////////////////////////
+#pragma endregion
+#pragma region cls::CPage{}
 
-void CPage:: Life_Cycle (void) {
+void CPage::Life_Cycle (void) {
 	_out() += TStringEx().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
 	TSection section;
@@ -523,3 +497,5 @@ void CPage:: Life_Cycle (void) {
 	}
 	_out()();
 }
+
+#pragma endregion
