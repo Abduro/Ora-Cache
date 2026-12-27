@@ -10,6 +10,10 @@
 		<ClCompile Include="$(TestBase)com.precompiled.cpp"><Filter>adapters\_prec</Filter></ClCompile>
 	</ItemGroup>
 	<ItemGroup>
+		<ClInclude Include="$(shared)test_case_$2$.alloca.h"><Filter>test_cases</Filter></ClInclude>
+		<ClCompile Include="$(shared)test_case_$2$.alloca.cpp"><Filter>test_cases</Filter></ClCompile>
+	</ItemGroup>
+	<ItemGroup>
 		<ClInclude Include="$(src)test_adap_$2$.defs.h"><Filter>adapters</Filter></ClInclude>
 		<ClCompile Include="$(src)test_adap_$2$.defs.cpp"><Filter>adapters</Filter></ClCompile>
 		<ClInclude Include="$(src)test_adap_$2$.mem.h"><Filter>adapters</Filter></ClInclude>

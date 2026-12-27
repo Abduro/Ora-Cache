@@ -43,82 +43,6 @@ void CBuffer::Set (void) {
 
 namespace test { namespace memory { namespace _impl {
 
-	static _pc_sz pc_sz_pat_crt = _T("Creating the memory block: %s;");
-	static _pc_sz pc_sz_pat_end = _T("Destroying the memory block: %s;");
-
-	class CAlloc {
-	public:
-		 CAlloc (TPsuedo& _alloc) : m_alloc(_alloc) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited; }
-		 CAlloc (void) = delete; CAlloc(const CAlloc&) = delete; CAlloc (CAlloc&&) = delete;
-		~CAlloc (void) {}
-
-	public:
-		err_code Create (void) {
-			_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-
-			this->m_error <<__METHOD__<<__s_ok;
-
-			err_code n_result = this->m_alloc.Builder().Create();
-			if (__failed(n_result)) {
-				_out() += TString().Format(pc_sz_pat_crt, (_pc_sz) this->m_alloc.Builder().Error().Print(TError::e_req));
-			}
-			else {
-				_out() += TString().Format(pc_sz_pat_crt, TString().Format(_T("success >> the size is %u (bytes)"), this->m_alloc.Size()));
-				_out() += _T(""); 
-				_out() += TString().Format(_T("%s"), (_pc_sz) this->m_alloc.Print());
-			}
-			return this->Error();
-		}
-
-		err_code Destroy (void) {
-			_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-
-			this->m_error <<__METHOD__<<__s_ok;
-
-			err_code n_result = this->m_alloc.Builder().Destroy();
-			if (__failed(n_result)) {
-				_out() += TString().Format(pc_sz_pat_end, (_pc_sz) this->m_alloc.Builder().Error().Print(TError::e_req));
-			}
-			else
-				_out() += TString().Format(pc_sz_pat_end, _T("success"));
-
-			return this->Error();
-		}
-
-		TError&  Error (void) const { return this->m_error; }
-
-		err_code Init (_pc_sz _p_text) {
-
-			_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
-
-			this->m_error <<__METHOD__<<__s_ok;
-
-			if (nullptr == _p_text || 0 == ::_tcslen(_p_text)) {
-
-				this->m_error << __e_inv_arg = _T("Input text data is invalid");
-				_out() += this->Error().Print(TError::e_req);
-			}
-			else {
-				_out() += _T("Init params:");
-
-				shared::memory::shared_flags flags; _out().Cached() += flags.Print();
-				shared::memory::shared_data  data ;
-
-				data.p_data = (void*) _p_text; 
-				data.n_size = TString(_p_text).Bytes(); // terminate zero must be included;
-
-				_out() += data.Print();
-				this->m_alloc << data << flags;
-			}
-			return this->Error();
-		}
-
-	private: CAlloc& operator = (const CAlloc&) = delete; CAlloc& operator = (CAlloc&&) = delete;
-	private:
-		TPsuedo& m_alloc;
-		CError   m_error;
-	};
-
 	class CLog {
 	public:
 		 CLog (void) { this->m_error >> __CLASS__ << __METHOD__ << TErrCodes::no_error; }
@@ -294,24 +218,24 @@ CMemAlloc::CMemAlloc (const bool _b_verb) : m_b_verb(_b_verb) {
 void CMemAlloc::Life_Cycle (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
-	CAlloc alloc(this->m_alloca);
+	CTstAlloca alloca(this->m_alloca);
 
-	if (__failed(alloc.Init(_T("text data;")))) { // all prints is made by CAlloc class itself;
+	if (__failed(alloca.Init(_T("text data;")))) { // all prints is made by CAlloc class itself;
 		_out()(); return;
 	}
 
-	if (__failed(alloc.Create())) { // all prints is made by CAlloc class itself;
+	if (__failed(alloca.Create())) { // all prints is made by CAlloc class itself;
 		_out()(); return;
 	}
 
-	alloc.Destroy();
+	alloca.Destroy();
 	_out()();
 }
 
 void CMemAlloc::Locker (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
-	CAlloc alloc(this->m_alloca);
+	CTstAlloca alloc(this->m_alloca);
 
 	if (__failed(alloc.Init(_T("text data;")))) { // all prints is made by CAlloc class itself;
 		_out()(); return;
@@ -347,7 +271,7 @@ void CMemAlloc::Locker (void) {
 void CMemAlloc::Realloc (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
-	CAlloc alloc(this->m_alloca);
+	CTstAlloca alloc(this->m_alloca);
 
 	if (__failed(alloc.Init(_T("Input text data;")))) { // all prints is made by CAlloc class itself;
 		_out()(); return;
@@ -401,15 +325,10 @@ void CMemAlloc::Realloc (void) {
 void CMemAlloc::Truncate (void) {
 	_out() += TString().Format(_T("cls::[%s::%s].%s()"), (_pc_sz)__SP_NAME__, (_pc_sz)__CLASS__, (_pc_sz)__METHOD__);
 
-	CAlloc alloc(this->m_alloca);
+	CTstAlloca alloca(this->m_alloca);
 
-	if (__failed(alloc.Init(_T("text data;")))) { // all prints is made by CAlloc class itself;
-		_out()(); return;
-	}
-
-	if (__failed(alloc.Create())) { // all prints is made by CAlloc class itself;
-		_out()(); return;
-	}
+	if (__failed(alloca.Init(_T("text data;")))) { _out()(); return; }
+	if (__failed(alloca.Create())) { _out()(); return; }
 
 	TString cs_exceed (_T("0|1|2|3|4|5|6|7|8|9|a|b|c|d|f"));
 	_out() += TStringEx().Format(_T("Writing the data with exceeded size:%s%s (%d bytes)"), predefs::_p_new_line, (_pc_sz) cs_exceed, cs_exceed.Bytes());
@@ -428,7 +347,7 @@ void CMemAlloc::Truncate (void) {
 		else
 			_out() += TString().Format(_T("%s (%u bytes)"), (_pc_sz) cs_get, cs_get.Bytes() - sizeof(t_char)); // the string got zero terminate byte automatically;
 	}
-	alloc.Destroy();
+	alloca.Destroy();
 	_out()();
 }
 

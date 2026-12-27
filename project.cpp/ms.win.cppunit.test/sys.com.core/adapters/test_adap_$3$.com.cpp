@@ -2,7 +2,7 @@
 	Created by Tech_dog (ebontrop@gmail.com) on 19-Aug-2024 at 22:03:17.6392858, UTC+4, Batumi, Monday;
 	This is Ebo pack system COM service base wrapper library unit test implementation file; 
 */
-#include "ebo_test_$3$.com.h"
+#include "test_adap_$3$.com.h"
 
 namespace ebo { namespace boo { namespace test {
 

@@ -4,11 +4,9 @@
 	Created by Tech_dog (ebontrop@gmail.com) on 28-Aug-2024 at 10:58:32.7913639, UTC+4, Batumi, Wednesday;
 	This is Ebo Pack shared lib memory management base interface declaration file; 
 */
-#include "test_adap_$2$.defs.h"
+#include "test_case_$2$.alloca.h"
 
 namespace test { namespace memory {
-
-	using namespace ebo::boo::test;
 
 	__class (CBuffer) {
 	public:

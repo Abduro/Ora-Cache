@@ -211,6 +211,8 @@
 		</ClCompile>
 	</ItemGroup>
 	<ItemGroup>
+		<ClInclude Include="$(shared)test_case_$2$.alloca.h" />
+		<ClCompile Include="$(shared)test_case_$2$.alloca.cpp" />
 		<ClInclude Include="$(src)test_adap_$2$.defs.h" />
 		<ClCompile Include="$(src)test_adap_$2$.defs.cpp" />
 		<ClInclude Include="$(src)test_adap_$2$.mem.h" />
