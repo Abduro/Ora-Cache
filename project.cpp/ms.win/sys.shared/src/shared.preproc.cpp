@@ -4,9 +4,7 @@
 */
 #include "shared.preproc.h"
 
-using namespace shared::common;
-
-/////////////////////////////////////////////////////////////////////////////
+using namespace ::shared::common;
 
 namespace shared { namespace common { namespace _impl {
 
@@ -93,7 +91,7 @@ namespace shared { namespace common { namespace _impl {
 
 }}}
 using namespace shared::common::_impl;
-/////////////////////////////////////////////////////////////////////////////
+
 // this code uses mvcc for compilation, thus Microsoft compiler specific macros are used;
 // for gcc other approach can be used like this: https://stackoverflow.com/questions/1666802/is-there-a-class-macro-in-c ;
 
@@ -102,5 +100,3 @@ CString CPreprocessor::Method (_pc_sz const _p_spec) {
 	return CSpecParser(_p_spec).Method();
 }
 CString CPreprocessor::NameSp (_pc_sz const _p_spec) { return CSpecParser(_p_spec).NameSp(); }
-
-/////////////////////////////////////////////////////////////////////////////

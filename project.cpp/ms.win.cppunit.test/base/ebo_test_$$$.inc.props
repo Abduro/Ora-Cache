@@ -11,16 +11,29 @@
 		<Error Condition="'$(Error)'==''">$(Libs)sys.err.core\</Error>
 	</PropertyGroup>
 	<PropertyGroup>
-		<Tests Condition="'$(Tests)'==''">$(Root)ms.win.cppunit.test\</Tests>
+		<Tests Condition="'$(Tests)'==''">..\ms.win.cppunit.test\</Tests>
 		<ThisTest Condition="'$(ThisTest)'==''">$(Tests)base\</ThisTest>
 	</PropertyGroup>
 	<PropertyGroup><!--this nodes must be specified directly in paths of project files!-->
-		<_0>$(ThisTest)interface\</_0>
-		<_1>$(ThisTest)src\</_1>
+		<_0>interface\</_0>
+		<_1>src\</_1>
 		<_2>$(Shared)interface\</_2>
 		<_3>$(Error)interface\</_3>
 	</PropertyGroup>
 	<PropertyGroup>
 		<IncludePath>$(_0);$(_1);$(_2);$(_3);$(IncludePath)</IncludePath> <!--*important*::it does *not* work in c++ project file!-->
+	</PropertyGroup>
+	<PropertyGroup>
+		<Build Condition="'$(Build)'==''">$(Root)x_build\vs\</Build>
+		<Ref_dir_old Condition="'$(Ref_dir_old)'==''">$(Build)ms.win\</Ref_dir_old>
+		<Ref_dir_new Condition="'$(Ref_dir_new)'==''">$(Libs)</Ref_dir_new>
+
+		<Prj_error_name>sys.err.core_v15.vcxproj</Prj_error_name>
+		<Prj_shared_name>sys.shared_v15.vcxproj</Prj_shared_name>
+
+		<Ref_to_error  Condition="Exists('$(Ref_dir_new)sys.err.core\$(Prj_error_name)')">$(Ref_dir_new)sys.err.core\$(Prj_error_name)</Ref_to_error>
+		<Ref_to_error  Condition="'$(Ref_to_error)'==''">$(Ref_dir_old)$(Prj_error_name)</Ref_to_error>
+		<Ref_to_shared Condition="Exists('$(Ref_dir_new)sys.shared\$(Prj_shared_name)')">$(Ref_dir_new)sys.shared\$(Prj_shared_name)</Ref_to_shared>
+		<Ref_to_shared Condition="'$(Ref_to_shared)'==''">$(Ref_dir_old)$(Prj_shared_name)</Ref_to_shared>
 	</PropertyGroup>
 </Project>

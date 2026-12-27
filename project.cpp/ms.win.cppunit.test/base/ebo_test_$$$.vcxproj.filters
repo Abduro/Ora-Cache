@@ -7,7 +7,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ClInclude Include="com.precompiled.h"><Filter>src\_prec</Filter></ClInclude>
-		<ClCompile Include="com.precompiled"><Filter>src\_prec</Filter></ClCompile>
+		<ClCompile Include="com.precompiled.cpp"><Filter>src\_prec</Filter></ClCompile>
 	</ItemGroup>
 	<ItemGroup>
 		<ClInclude Include="$(_0)_defs.h"><Filter>interface</Filter></ClInclude>

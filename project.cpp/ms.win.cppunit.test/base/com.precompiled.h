@@ -30,7 +30,7 @@
 #define _ATL_APARTMENT_THREADED
 #define _ATL_NO_AUTOMATIC_NAMESPACE
 
-#include "_defs.h"
+#include "_defs.h"// this file can be open in this ('ebo_test_$$$.vcxproj') project only, all other projects which refers to it as predefined precompiled header is not able to open it;
 
 #ifdef _DEBUG
 	#define _CRTDBG_MAP_ALLOC

@@ -26,10 +26,10 @@ namespace shared { namespace common { using namespace ::shared::types;
 	};
 }}
 
-#define __CLASS__ shared::common::CPreprocessor::Class(__SPEC__)
-#define __METHOD__ shared::common::CPreprocessor::Method(__SPEC__)
-#define __SP_NAME__  shared::common::CPreprocessor::NameSp(__SPEC__)
+typedef ::shared::common::CPreprocessor Preproc_T;
 
-typedef const shared::common::CPreprocessor TPreproc;
+#define __CLASS__ Preproc_T::Class(__SPEC__)
+#define __METHOD__ Preproc_T::Method(__SPEC__)
+#define __SP_NAME__  Preproc_T::NameSp(__SPEC__)
 
 #endif/*_SHARED_PREPROC_H_INCLUDED*/

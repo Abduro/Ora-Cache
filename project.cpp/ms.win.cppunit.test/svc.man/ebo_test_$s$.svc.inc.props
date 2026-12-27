@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Created by Tech_dog (ebontrop@gmail.com) on 25-Dec-2026 at 12:28:42.114, UTC+4, Batumi, Friday;
+	This is Ebo Pack generic service manager library unit test project include property page declaration file;
+-->
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<PropertyGroup Label="UserMacros" /><!-- https://learn.microsoft.com/en-us/biztalk/core/which-node-name-characters-get-encoded -->
+	<PropertyGroup><!--Node names must be unique and do not coincident with environment variable names neither system nor custom ones!-->
+		<Root    Condition="'$(Root)'==''" >..\..\</Root>
+		<Libs    Condition="'$(Libs)'==''" >$(Root)ms.win\</Libs>
+		<Shared  Condition="'$(Shared)'==''" >$(Libs)sys.shared\</Shared>
+		<Error   Condition="'$(Error)'==''"  >$(Libs)sys.err.core\</Error>
+		<ComObj  Condition="'$(ComObj)'==''" >$(Libs)sys.com.core\</ComObj>
+		<Memory  Condition="'$(Memory)'==''" >$(Libs)sys.mem.core\</Memory>
+		<Service Condition="'$(Service)'==''">$(Libs)svc.man\</Service><!--This is the target being tested!-->
+	</PropertyGroup>
+	<!-- Google AI answer:
+	     I would go with ExternalIncludes and InternalIncludes (or ExternalDirs and InternalDirs) rather than outer and inner.-->
+	<PropertyGroup>
+		<_0>$(Shared)interface\</_0>
+		<_1>$(Error)interface\</_1>
+		<_2>$(ComObj)interface\</_2>
+		<_3>$(Memory)interface\</_3>
+		<_4>$(Service)interface\</_4>
+		<ExternalDirs>$(_0);$(_1);$(_2);$(_3);$(_4)</ExternalDirs>
+	</PropertyGroup>
+	<PropertyGroup>
+		<Tests Condition="'$(Tests)'==''">..\ms.win.cppunit.test\</Tests>
+		<TestBase Condition="'$(TestBase)'==''">$(Tests)base\</TestLib>
+		<_5>adapters\</_5>
+		<_6>adapters\shared\</_6>
+		<_7>$(TestBase)</_7>
+		<_8>$(TestBase)interface\</_8>
+		<InternalDirs>$(_5);$(_6);$(_7);$(_8)</InternalDirs>
+	</PropertyGroup>
+	<PropertyGroup>
+		<IncludePath>$(ExternalDirs);$(InternalDirs);$(IncludePath)</IncludePath> <!--*important*::it does *not* work in c++ project file!-->
+	</PropertyGroup>
+</Project>
