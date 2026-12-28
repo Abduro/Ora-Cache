@@ -40,7 +40,7 @@
 
 		<Prj_memory_name>sys.mem.core_v15.vcxproj</Prj_memory_name>
 
-		<Ref_to_memory Condition="Exists('$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)')">$(Ref_dir_new)sys.shared\$(Prj_memory_name)</Ref_to_memory>
+		<Ref_to_memory Condition="Exists('$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)')">$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)</Ref_to_memory>
 		<Ref_to_memory Condition="'$(Ref_to_memory)'==''">$(Ref_dir_old)$(Prj_memory_name)</Ref_to_memory>
 	</PropertyGroup>
 </Project>

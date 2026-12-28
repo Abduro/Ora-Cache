@@ -17,23 +17,41 @@
 	<!-- Google AI answer:
 	     I would go with ExternalIncludes and InternalIncludes (or ExternalDirs and InternalDirs) rather than outer and inner.-->
 	<PropertyGroup>
+		<Tests Condition="'$(Tests)'==''">$(Root)ms.win.cppunit.test\</Tests>
+		<TestBase Condition="'$(TestBase)'==''">$(Tests)base\</TestBase>
 		<_0>$(Shared)interface\</_0>
 		<_1>$(Error)interface\</_1>
-		<_2>$(ComObj)interface\</_2>
-		<_3>$(Memory)interface\</_3>
-		<_4>$(Service)interface\</_4>
-		<ExternalDirs>$(_0);$(_1);$(_2);$(_3);$(_4)</ExternalDirs>
+		<_2>$(Memory)interface\</_2>
+		<_3>$(ComObj)</_3>
+		<_4>$(TestBase)interface\</_4>
+		<!--*note*:
+		  all aliases, like $(_0),$(_1), is acceptable in vcxproj file, but specifying $(Shared) is not accepted,
+		  because it is not specified directly in 'ExternalDirs' node;
+		-->
+		<ExternalDirs>$(_0);$(_1);$(_2);$(_3);$(TestBase);$(_4)</ExternalDirs>
 	</PropertyGroup>
 	<PropertyGroup>
-		<Tests Condition="'$(Tests)'==''">..\ms.win.cppunit.test\</Tests>
-		<TestBase Condition="'$(TestBase)'==''">$(Tests)base\</TestLib>
-		<_5>adapters\</_5>
-		<_6>adapters\shared\</_6>
-		<_7>$(TestBase)</_7>
-		<_8>$(TestBase)interface\</_8>
-		<InternalDirs>$(_5);$(_6);$(_7);$(_8)</InternalDirs>
+		<src>adapters\</src>
+		<shared>$(src)shared\</shared>
+		<InternalDirs>$(src);$(shared)</InternalDirs>
 	</PropertyGroup>
 	<PropertyGroup>
-		<IncludePath>$(ExternalDirs);$(InternalDirs);$(IncludePath)</IncludePath> <!--*important*::it does *not* work in c++ project file!-->
+		<IncludePath>$(ExternalDirs);$(InternalDirs);$(IncludePath)</IncludePath><!--*important*::it does *not* work in c++ project file!-->
+	</PropertyGroup>
+	<PropertyGroup>
+		<Build Condition="'$(Build)'==''">$(Root)x_build\vs\</Build>
+		<Ref_dir_old Condition="'$(Ref_dir_old)'==''">$(Build)ms.win\</Ref_dir_old>
+		<Ref_dir_new Condition="'$(Ref_dir_new)'==''">$(Libs)</Ref_dir_new>
+
+		<Prj_com_name>sys.com.core_v15.vcxproj</Prj_com_name>
+		<Prj_memory_name>sys.mem.core_v15.vcxproj</Prj_memory_name>
+		<Prj_svc_name>svc.man_v15.vcxproj</Prj_svc_name>
+
+		<Ref_to_COM Condition="Exists('$(Ref_dir_new)sys.com.core\$(Prj_com_name)')">$(Ref_dir_new)sys.com.core\$(Prj_com_name)</Ref_to_COM>
+		<Ref_to_COM Condition="'$(Ref_to_COM)'==''">$(Ref_dir_old)$(Prj_com_name)</Ref_to_COM>
+		<Ref_to_memory Condition="Exists('$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)')">$(Ref_dir_new)sys.mem.core\$(Prj_memory_name)</Ref_to_memory>
+		<Ref_to_memory Condition="'$(Ref_to_memory)'==''">$(Ref_dir_old)$(Prj_memory_name)</Ref_to_memory>
+		<Ref_to_svc_man Condition="Exists('$(Ref_dir_new)svc.man\$(Prj_svc_name)')">$(Ref_dir_new)svc.man\$(Prj_svc_name)</Ref_to_svc_man>
+		<Ref_to_svc_man Condition="'$(Ref_to_svc_man)'==''">$(Ref_dir_old)$(Prj_svc_name)</Ref_to_svc_man>
 	</PropertyGroup>
 </Project>
