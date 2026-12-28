@@ -6,6 +6,11 @@
 */
 #include "_log.h"
 
+#include "com.def.base.h"
+#include "com.sec.base.h"
+#include "com.svc.base.h"
+#include "com.guid.h"
+
 namespace test { namespace COM {
 	using namespace ::ebo::boo::test;
 

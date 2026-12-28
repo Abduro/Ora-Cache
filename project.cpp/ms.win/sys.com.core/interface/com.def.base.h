@@ -48,7 +48,7 @@ namespace shared { namespace sys_core { namespace com {
 		CString  ProgId (void) const;        // tries to get program identifier from this class guid that is currently set;
 		CString  Print (const e_print = e_print::e_all) const;
 		const
-		_guid& Raw (void) const;             // gets a reference to raw value of this class identifier; (ra)
+		_guid& Raw (void) const;             // gets a reference to raw value of this class identifier; (ro)
 		_guid& Raw (void) ;                  // gets a reference to raw value of this class identifier; (rw)
 
 		CClsId&  operator = (const CClsId&);
