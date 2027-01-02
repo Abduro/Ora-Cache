@@ -49,7 +49,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace life { // n
 		virtual l_result OnDestroy(uint32_t, w_param, l_param, int32_t&);
 
 	public:
-		err_code Arrogate (CHandler& _victim);
+		err_code Arrogate (CHandler& _other);
 		err_code Subscribe (ILifeEvtSink*);
 		err_code Unsubscribe (ILifeEvtSink*);
 

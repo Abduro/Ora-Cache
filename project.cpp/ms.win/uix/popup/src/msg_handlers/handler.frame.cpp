@@ -242,25 +242,25 @@ l_result   CHandler::OnSizing (uint32_t,  w_param _w_param, l_param _l_param, in
 
 /////////////////////////////////////////////////////////////////////////////
 
-err_code   CHandler::Arrogate (CHandler& _victim) {
+err_code   CHandler::Arrogate (CHandler& _other) {
 	TBase::m_error << __METHOD__ << __s_ok;
 
-	if (SUCCEEDED (_victim.Lock ()) && SUCCEEDED(TBase::Lock()))
+	if (SUCCEEDED (_other.Lock ()) && SUCCEEDED(TBase::Lock()))
 	{
 		if (this->m_sinks.empty() == false)
 			this->m_sinks.clear();
 
 		try {
-			if (_victim.m_sinks.empty() == false) {
-				::std::copy(_victim.m_sinks.begin(), _victim.m_sinks.end(), ::std::inserter(this->m_sinks, this->m_sinks.begin()));
+			if (_other.m_sinks.empty() == false) {
+				::std::copy(_other.m_sinks.begin(), _other.m_sinks.end(), ::std::inserter(this->m_sinks, this->m_sinks.begin()));
 			}
-			_victim.m_sinks.clear();
+			_other.m_sinks.clear();
 		}
 		catch (const ::std::bad_alloc&)
 		{
 			TBase::m_error << E_OUTOFMEMORY;
 		}
-		_victim.Unlock();
+		_other.Unlock();
 		TBase::Unlock();
 	}
 

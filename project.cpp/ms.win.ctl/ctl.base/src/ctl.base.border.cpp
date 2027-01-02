@@ -12,7 +12,7 @@ using namespace ex_ui::controls::borders;
 
 COne:: COne (uint32_t _n_id) : TBase() { *this << _n_id; }
 COne:: COne (const COne& _src) : COne() { *this = _src; }
-COne:: COne (COne&& _victim) : COne() { *this = _victim;}
+COne:: COne (COne&& _other) : COne() { *this = _other;}
 COne::~COne (void) {}
 
 uint32_t COne::Id (void) const { return this->m_Id; }
@@ -59,7 +59,7 @@ CString  COne::Print (const e_print _e_opt) const {
 #endif
 
 COne& COne::operator = (const COne& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Id(); return *this;}
-COne& COne::operator = (COne&& _victim) { *this = (const COne&)_victim; return *this; }
+COne& COne::operator = (COne&& _other) { *this = (const COne&)_other; return *this; }
 #if (0)
 COne& COne::operator <<(const CMargin& _margin) { this->Margin() = _margin; return *this; }
 #else
@@ -70,7 +70,7 @@ COne& COne::operator <<(const uint32_t _n_id) { this->Id(_n_id); return *this; }
 
 CSet:: CSet (void) : m_gdi_adv_mode(false) {}
 CSet:: CSet (const CSet& _src) : CSet() { *this = _src; }
-CSet:: CSet (CSet&& _victim) : CSet() { *this= _victim; }
+CSet:: CSet (CSet&& _other) : CSet() { *this= _other; }
 CSet::~CSet (void) {}
 
 err_code  CSet::Add (const COne& _border) {
@@ -208,8 +208,8 @@ uint8_t CSet::Weight (const e_approx _value) const {
 }
 
 CSet&  CSet::operator = (const CSet& _src) { *this << _src.Raw(); return *this;}
-CSet&  CSet::operator = (CSet&& _victim) {
-	*this = (const CSet&)_victim; ((CSet&)_victim).Raw().clear(); return *this;
+CSet&  CSet::operator = (CSet&& _other) {
+	*this = (const CSet&)_other; ((CSet&)_other).Raw().clear(); return *this;
 }
 
 CSet&  CSet::operator <<(const TRawBorders& _raw) { this->Raw() = _raw; return *this; }

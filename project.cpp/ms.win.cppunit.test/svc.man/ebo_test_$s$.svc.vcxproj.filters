@@ -3,14 +3,14 @@
 	<ItemGroup>
 		<Filter Include="adapters"><UniqueIdentifier>{00000C13-EEEE-BBBB-6667-000000060190}</UniqueIdentifier></Filter>
 		<Filter Include="adapters\_prec"><UniqueIdentifier>{00000C13-EEEE-BBBB-6667-000000060191}</UniqueIdentifier></Filter>
-		<Filter Include="src"><UniqueIdentifier>{00000C13-EEEE-BBBB-6667-000000060192}</UniqueIdentifier></Filter>
+		<Filter Include="test_cases"><UniqueIdentifier>{00000C13-EEEE-BBBB-6667-000000060192}</UniqueIdentifier></Filter>
 	</ItemGroup>
 	<ItemGroup>
 		<ClInclude Include="$(TestBase)com.precompiled.h"><Filter>adapters\_prec</Filter></ClInclude>
 		<ClCompile Include="$(TestBase)com.precompiled.cpp"><Filter>adapters\_prec</Filter></ClCompile>
 	</ItemGroup>
 	<ItemGroup>
-		<ClInclude Include="$(src)test_adap_$3$.defs.h"><Filter>adapters</Filter></ClInclude>
-		<ClCompile Include="$(src)test_adap_$3$.defs.cpp"><Filter>adapters</Filter></ClCompile>
+		<ClInclude Include="$(src)test_adap_$s$.defs.h"><Filter>adapters</Filter></ClInclude>
+		<ClCompile Include="$(src)test_adap_$s$.defs.cpp"><Filter>adapters</Filter></ClCompile>
 	</ItemGroup>
 </Project>

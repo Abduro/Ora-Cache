@@ -48,7 +48,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace cl_area { /
 		virtual l_result OnVScroll (uint32_t, w_param, l_param, int32_t&);
 
 	public:
-		err_code   Arrogate(CHandler& _victim);
+		err_code   Arrogate(CHandler& _other);
 		err_code   Subscribe(IEventSink*);
 		err_code   Unsubscribe(IEventSink*);
 

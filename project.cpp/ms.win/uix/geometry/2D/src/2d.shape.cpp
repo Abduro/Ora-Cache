@@ -12,7 +12,7 @@ CSide:: CSide (void) : TBase() {}
 CSide:: CSide (const CPoint& _begin, const CPoint& _end) : CSide() { (TBase&)*this << _begin >> _end; }
 CSide:: CSide (const CMarker& _marker) : CSide() { *this << _marker; }
 CSide:: CSide (const CSide& _src) : CSide() { *this = _src; }
-CSide:: CSide (CSide&& _victim) : CSide() { *this = _victim; }
+CSide:: CSide (CSide&& _other) : CSide() { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -63,9 +63,9 @@ CString   CSide::Print (const e_print e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CSide&  CSide::operator = (const CSide& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Marker() << _src.Desc(); return *this; }
-CSide&  CSide::operator = (CSide&& _victim) {
+CSide&  CSide::operator = (CSide&& _other) {
 
-	*this = _victim; _victim.Marker().Set(0, nullptr, false); return *this;
+	*this = _other; _other.Marker().Set(0, nullptr, false); return *this;
 }
 
 CSide&  CSide::operator <<(const CMarker& _marker) { this->Marker() = _marker; return *this; }

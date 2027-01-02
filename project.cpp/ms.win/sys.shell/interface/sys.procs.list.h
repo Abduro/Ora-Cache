@@ -17,12 +17,12 @@ namespace shared { namespace sys_core { namespace shell {
 	public:
 		 CCertInfo_fake (void) {}
 		 CCertInfo_fake (const CCertInfo_fake& _src) : CCertInfo_fake() { *this = _src; }
-		 CCertInfo_fake (CCertInfo_fake&& _victim) : CCertInfo_fake() { *this = _victim; }
+		 CCertInfo_fake (CCertInfo_fake&& _other) : CCertInfo_fake() { *this = _other; }
 		~CCertInfo_fake (void) {}
 
 	public:
 		CCertInfo_fake& operator = (const CCertInfo_fake& _src) { _src; return *this; }
-		CCertInfo_fake& operator = (CCertInfo_fake&& _victim) { *this = (const CCertInfo_fake&)_victim; return *this; } 
+		CCertInfo_fake& operator = (CCertInfo_fake&& _other) { *this = (const CCertInfo_fake&)_other; return *this; } 
 	};
 
 	typedef CCertInfo_fake TCertInfo;

@@ -24,7 +24,7 @@ using CXmlDoc = shared::xml::ms::CDocument;
 CBase:: CBase (void) : m_valid(false) {}
 CBase:: CBase (_pc_sz _p_name, const bool _b_valid) : CBase() { *this << _p_name << _b_valid; }
 CBase:: CBase (const CBase& _src) : CBase() { *this = _src; }
-CBase:: CBase (CBase&& _victim) : CBase() { *this = _victim; }
+CBase:: CBase (CBase&& _other) : CBase() { *this = _other; }
 CBase::~CBase (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -81,7 +81,7 @@ bool   CBase::Set (_pc_sz _p_name, const bool _b_valid) {
 /////////////////////////////////////////////////////////////////////////////
 
 CBase& CBase::operator = (const CBase& _src) { *this << _src.Name() << _src.Is_valid(); return *this; }
-CBase& CBase::operator = (CBase&& _victim) { *this = (const CBase&)_victim; return *this; }
+CBase& CBase::operator = (CBase&& _other) { *this = (const CBase&)_other; return *this; }
 CBase& CBase::operator <<(_pc_sz _p_name) { this->Name(_p_name); return *this; }
 CBase& CBase::operator <<(const bool _b_valid) { this->Is_valid(_b_valid); return *this; }
 
@@ -89,7 +89,7 @@ CBase& CBase::operator <<(const bool _b_valid) { this->Is_valid(_b_valid); retur
 
 CCurrent:: CCurrent (void) : TBase(), m_theme_ndx(0) { this->Default(); }
 CCurrent:: CCurrent (const CCurrent& _src) : CCurrent() { *this = _src; }
-CCurrent:: CCurrent (CCurrent&& _victim) : CCurrent() { *this = _victim; }
+CCurrent:: CCurrent (CCurrent&& _other) : CCurrent() { *this = _other; }
 CCurrent::~CCurrent (void) {}
 
 void       CCurrent::Default (void) {
@@ -164,7 +164,7 @@ bool       CCurrent::ThemeIndex (const uint32_t _ndx) {
 }
 
 CCurrent&  CCurrent::operator = (const CCurrent& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.ThemeIndex(); return *this; }
-CCurrent&  CCurrent::operator = (CCurrent&& _victim) { *this = (const CCurrent&)_victim; return *this; }
+CCurrent&  CCurrent::operator = (CCurrent&& _other) { *this = (const CCurrent&)_other; return *this; }
 
 CCurrent&  CCurrent::operator <<(const uint32_t _ndx) {
 	this->ThemeIndex(_ndx); return *this;
@@ -180,7 +180,7 @@ CElement:: CElement (const TThemeElement _id) : m_el_id(_id) {
 	}
 }
 CElement:: CElement (const CElement& _src) : CElement() { *this = _src; }
-CElement:: CElement (CElement&& _victim) : CElement() { *this = _victim; }
+CElement:: CElement (CElement&& _other) : CElement() { *this = _other; }
 CElement::~CElement (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -258,7 +258,7 @@ CStates&  CElement::States (void)       { return this->m_states; }
 /////////////////////////////////////////////////////////////////////////////
 
 CElement& CElement::operator = (const CElement& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Id() << _src.States(); return *this; }
-CElement& CElement::operator = (CElement&& _victim) { *this = (const CElement&)_victim; return *this; }
+CElement& CElement::operator = (CElement&& _other) { *this = (const CElement&)_other; return *this; }
 
 CElement& CElement::operator <<(const CStates& _states) { this->States() = _states; return *this; }
 
@@ -273,7 +273,7 @@ CPalette:: CPalette (const TThemePalette _e_id) : m_pal_id(_e_id) {
 	this->m_name = TPrint::Out(_e_id);
 }
 CPalette:: CPalette (const CPalette& _src) : CPalette() { *this = _src; }
-CPalette:: CPalette (CPalette&& _victim) : CPalette() { *this = _victim; }
+CPalette:: CPalette (CPalette&& _other) : CPalette() { *this = _other; }
 CPalette::~CPalette (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -358,7 +358,7 @@ TRawNamed& CPalette::Themes (void)       { return this->m_themes; }
 /////////////////////////////////////////////////////////////////////////////
 
 CPalette&  CPalette::operator = (const CPalette& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Id() << _src.Themes(); return *this; }
-CPalette&  CPalette::operator = (CPalette&& _victim) { *this = (const CPalette&)_victim; return *this; }
+CPalette&  CPalette::operator = (CPalette&& _other) { *this = (const CPalette&)_other; return *this; }
 
 CPalette&  CPalette::operator <<(const TRawNamed& _named) { this->Themes() = _named; return *this; }
 CPalette&  CPalette::operator <<(const TThemePalette _e_id) { this->Id(_e_id, true); return *this; }
@@ -378,7 +378,7 @@ CPart:: CPart (const TThemePart _part) : m_part_id(_part) {
 	}
 }
 CPart:: CPart (const CPart& _src) : CPart() { *this = _src; }
-CPart:: CPart (CPart&& _victim ) : CPart() { *this = _victim; }
+CPart:: CPart (CPart&& _other ) : CPart() { *this = _other; }
 CPart::~CPart (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -489,7 +489,7 @@ CString CPart::Print (const e_print _e_opt, _pc_sz _p_pfx, _pc_sz _p_sfx) const 
 /////////////////////////////////////////////////////////////////////////////
 
 CPart& CPart::operator = (const CPart& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Id() << _src.Elements(); return *this; }
-CPart& CPart::operator = (CPart&& _victim) { *this = (const CPart&)_victim; return *this; }
+CPart& CPart::operator = (CPart&& _other) { *this = (const CPart&)_other; return *this; }
 
 CPart& CPart::operator <<(const TThemePart _e_id) { this->Id(_e_id, true); return *this; }
 CPart& CPart::operator <<(const TRawElements& _elements) { this->Elements() = _elements; return *this; }
@@ -498,7 +498,7 @@ CPart& CPart::operator <<(const TRawElements& _elements) { this->Elements() = _e
 
 CState:: CState (const TThemeState _id) : TBase(), m_state_id (_id) { TBase::m_name = TPrint::Out(_id); }
 CState:: CState (const CState& _src) : CState() { *this = _src; }
-CState:: CState (CState&& _victim) : CState() { *this = _victim; }
+CState:: CState (CState&& _other) : CState() { *this = _other; }
 CState::~CState (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -570,7 +570,7 @@ CString CState::Print (const e_print _e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CState& CState::operator = (const CState& _src) { (TBase)*this = (const TBase&) _src; *this << _src.Id() << _src.Color(); return *this; }
-CState& CState::operator = (CState&& _victim)   { *this = (const CState&)_victim; return *this; }
+CState& CState::operator = (CState&& _other)   { *this = (const CState&)_other; return *this; }
 
 CState& CState::operator <<(const TThemeState _e_id) { this->Id(_e_id, false); return *this; }
 CState& CState::operator <<(const rgb_color  _color) { this->Color(_color); return *this; }
@@ -579,7 +579,7 @@ CState& CState::operator <<(const rgb_color  _color) { this->Color(_color); retu
 
 CStates:: CStates (void) {}
 CStates:: CStates (const CStates&_src) : CStates() { *this = _src; }
-CStates:: CStates (CStates&& _victim) : CStates() { *this = _victim; }
+CStates:: CStates (CStates&& _other) : CStates() { *this = _other; }
 CStates::~CStates (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -620,7 +620,7 @@ CState&   CStates::Selected (void)       { return this->Get(TThemeState::e_selec
 /////////////////////////////////////////////////////////////////////////////
 
 CStates& CStates::operator = (const CStates& _src) { *this << _src.Raw(); return *this; }
-CStates& CStates::operator = (CStates&& _victim) { *this = (const CStates&)_victim; return *this; }
+CStates& CStates::operator = (CStates&& _other) { *this = (const CStates&)_other; return *this; }
 
 CStates& CStates::operator <<(const TRawStates& _raw) { this->Raw() = _raw; return *this; }
 
@@ -645,7 +645,7 @@ CNamed:: CNamed (void) {
 	}
 }
 CNamed:: CNamed (const CNamed& _src) : CNamed() { *this = _src; }
-CNamed:: CNamed (CNamed&& _victim) : CNamed() { *this = (const CNamed&)_victim; } // does not care about move or swap operation;
+CNamed:: CNamed (CNamed&& _other) : CNamed() { *this = (const CNamed&)_other; } // does not care about move or swap operation;
 CNamed::~CNamed (void) {}
 
 /////////////////////////////////////////////////////////////////////////////

@@ -142,7 +142,7 @@ clr_value CConvert::ToValue (const float _value) {
 
 CType:: CType (const clr_type _type) : m_type(_type) {}
 CType:: CType (const CType& _src) : CType() { *this = _src; }
-CType:: CType (CType&& _victim) { *this = _victim; }
+CType:: CType (CType&& _other) { *this = _other; }
 CType::~CType (void) { /*nothing*/ }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -181,8 +181,8 @@ CString CType::Print (const e_print _e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CType& CType::operator = (const CType& _src) { *this << _src.Get(); return *this; }
-CType& CType::operator = (CType&& _victim) {
-	*this << _victim.Get(); _victim.Set(0); return *this;
+CType& CType::operator = (CType&& _other) {
+	*this << _other.Get(); _other.Set(0); return *this;
 }
 
 CType& CType::operator <<(clr_type _type) { this->Set(_type); return *this; }

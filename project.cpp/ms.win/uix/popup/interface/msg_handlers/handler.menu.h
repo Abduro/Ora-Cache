@@ -142,7 +142,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace menu { // w
 		virtual l_result OnSelect (uint32_t, w_param, l_param, int32_t&); // If an application processes this message, it should return zero.
 
 	public:
-		err_code   Arrogate (CHandler& _victim);
+		err_code   Arrogate (CHandler& _other);
 		err_code   Subscribe (IMenuEventSink*);
 		err_code   Unsubscribe (IMenuEventSink*);
 

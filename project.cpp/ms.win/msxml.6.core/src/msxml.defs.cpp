@@ -14,7 +14,7 @@ namespace shared { namespace xml { namespace ms { namespace _impl { void _c_warn
 
 CServiceId:: CServiceId (void) : m_cls_id{0}, m_prog_id(_T("#not_set")) {}
 CServiceId:: CServiceId (const CServiceId& _src) : CServiceId() { *this = _src; }
-CServiceId:: CServiceId (CServiceId&& _victim) : CServiceId() { *this = _victim; }
+CServiceId:: CServiceId (CServiceId&& _other) : CServiceId() { *this = _other; }
 CServiceId:: CServiceId (const GUID& _cls_id, _pc_sz _p_prog_id) : CServiceId() { *this << _cls_id << _p_prog_id; }
 CServiceId::~CServiceId (void) {}
 
@@ -53,7 +53,7 @@ void   CServiceId::ProgId (_pc_sz _prog_id) {
 /////////////////////////////////////////////////////////////////////////////
 
 CServiceId& CServiceId::operator = (const CServiceId& _src) { *this << _src.ClsId() << _src.ProgId(); return *this; }
-CServiceId& CServiceId::operator = (CServiceId&& _victim) { *this = (const CServiceId&)_victim; return *this; }
+CServiceId& CServiceId::operator = (CServiceId&& _other) { *this = (const CServiceId&)_other; return *this; }
 
 CServiceId& CServiceId::operator <<(const GUID& _cls_id) { this->ClsId() = _cls_id; return *this; }
 CServiceId& CServiceId::operator <<(_pc_sz _p_prog_id) { this->ProgId(_p_prog_id); return *this; }

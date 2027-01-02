@@ -15,7 +15,7 @@ CProvider:: CProvider (_pc_sz _prog_id, _pc_sz _p_desc) : CProvider() {
 	this->ClsId().Set(CClsId::Get(_prog_id));
 }
 CProvider:: CProvider (const CProvider& _src) : CProvider() { *this = _src; }
-CProvider:: CProvider (CProvider&& _victim) : CProvider() { *this = _victim; }
+CProvider:: CProvider (CProvider&& _other) : CProvider() { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 const
@@ -84,9 +84,9 @@ CString CProvider::Print (const e_print e_opt) const {
 CProvider& CProvider::operator = (const CProvider& _src) {
 	*this << _src.ProgId() << _src.ClsId() << _src.Desc() << _src.Type(); return *this;
 }
-CProvider& CProvider::operator = (CProvider&& _victim) {
+CProvider& CProvider::operator = (CProvider&& _other) {
 	// this version of the implementation does not care about moving data from one place to another;
-	*this = _victim;
+	*this = _other;
 	return *this;
 }
 CProvider& CProvider::operator <<(_pc_sz _desc) { this->Desc(_desc); return *this; }

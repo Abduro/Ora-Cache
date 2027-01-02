@@ -55,7 +55,7 @@ namespace ex_ui { namespace message { namespace handlers {
 		virtual l_result OnThemed (uint32_t, w_param, l_param, int32_t&);
 
 	public:
-		err_code   Arrogate (CMsgSystem& _victim);
+		err_code   Arrogate (CMsgSystem& _other);
 		err_code   Subscribe (IMsgSysEventSink*);
 		err_code   Unsubscribe (IMsgSysEventSink*);
 

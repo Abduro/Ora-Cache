@@ -6,17 +6,25 @@
 
 using namespace ::shared::service;
 
-#pragma region cls::CCfg{}
+#pragma region cls::CConfig{}
 
 static _pc_sz p_err_svc_handle = _T("Input service pointer is invalid;");
 
-CCfg::CCfg (void) : m_owner(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service config is not initialized;"); }
+CConfig::CConfig (void) : m_owner(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service config is not initialized;"); }
 
-TErrorRef CCfg::Error (void) const { return this->m_error; }
-bool      CCfg::Is_valid (void) const { return !!this->Owner(); }
+TErrorRef CConfig::Error (void) const { return this->m_error; }
+bool  CConfig::Is_set (void) const {
+	this->m_error <<__METHOD__<<__s_ok;
+	if (false == this->Is_valid()) return this->m_error <<__e_blank = _T("The service handle is not set;");
+	if (false == this->Params().Is_req_set(this->m_error))
+		return this->Error();
 
-svc_ptr_t CCfg::Owner (void) const { return m_owner; }
-err_code  CCfg::Owner (const svc_ptr_t _svc_ptr) {
+	return this->Error() == false;
+}
+bool  CConfig::Is_valid (void) const { return !!this->Owner(); }
+
+svc_ptr   CConfig::Owner (void) const { return m_owner; }
+err_code  CConfig::Owner (const svc_ptr _svc_ptr) {
 	_svc_ptr;
 	this->m_error <<__METHOD__<<__s_ok;
 
@@ -29,14 +37,14 @@ err_code  CCfg::Owner (const svc_ptr_t _svc_ptr) {
 }
 
 const
-CParams& CCfg::Params (void) const { return this->m_params; }
-CParams& CCfg::Params (void)       { return this->m_params; }
+CParams& CConfig::Params (void) const { return this->m_params; }
+CParams& CConfig::Params (void)       { return this->m_params; }
 
-err_code  CCfg::QueryParams (void) {
+err_code  CConfig::QueryParams (void) {
 	this->m_error <<__METHOD__<<__s_ok;
-	return CCfg::QueryParams(this->Owner(), this->m_error, this->Params());
+	return CConfig::QueryParams(this->Owner(), this->m_error, this->Params());
 }
-err_code  CCfg::QueryParams (const svc_ptr_t _svc_ptr, CError& _error, CParams& _params) {
+err_code  CConfig::QueryParams (const svc_ptr _svc_ptr, CError& _error, CParams& _params) {
 	_svc_ptr; _error; _params;
 	if (nullptr == _svc_ptr || _svc_ptr == __e_handle)
 		return _error <<__e_pointer = p_err_svc_handle;
@@ -52,7 +60,7 @@ err_code  CCfg::QueryParams (const svc_ptr_t _svc_ptr, CError& _error, CParams& 
 		return _error = raw_params.Error();
 
 	LPQUERY_SERVICE_CONFIG p_data = reinterpret_cast<LPQUERY_SERVICE_CONFIG>(raw_params.GetData());
-	if (false == !!::QueryServiceConfigW(_svc_ptr, p_data, raw_params.GetSize(), &u_size_req))
+	if (false == !!::QueryServiceConfig(_svc_ptr, p_data, raw_params.GetSize(), &u_size_req))
 		return _error.Last();
 
 	_params.BinPath() = p_data->lpBinaryPathName;
@@ -63,13 +71,13 @@ err_code  CCfg::QueryParams (const svc_ptr_t _svc_ptr, CError& _error, CParams& 
 		_params.ServiceName() = _T("#n/a"); // must be installed by SC manager or enumerator directly;
 
 	_params.ErrLevel().Set(p_data->dwErrorControl);
-	_params.ServiceType().Set(p_data->dwServiceType);
+	_params.SvcType().Set(p_data->dwServiceType);
 	_params.StartMode().Set(p_data->dwStartType);
 
 	return _error;
 }
 
-CCfg::operator const svc_ptr_t& (void) const { return this->m_owner; }
+CConfig::operator const svc_ptr& (void) const { return this->m_owner; }
 
 #pragma endregion
 #pragma region cls::CErrCtrl{}
@@ -110,9 +118,13 @@ CString CErrCtrl::To_str (const dword_t _severity) {
 #pragma region cls::CParams{}
 
 using CMode = CStartMode;
+using CSvcType = CServiceType;
 using e_attr_ndx = CParams::e_attr_ndx;
 
 CParams::CParams (void) {}
+const
+CAccRights& CParams::AccRights (void) const { return this->m_rights; }
+CAccRights& CParams::AccRights (void)       { return this->m_rights; }      
 const
 CString& CParams::BinPath (void) const { return this->m_attrs[e_bin_path]; }
 CString& CParams::BinPath (void)       { return this->m_attrs[e_bin_path]; }
@@ -126,86 +138,20 @@ const
 CString& CParams::ServiceName (void) const { return this->m_attrs[e_svc_name]; }
 CString& CParams::ServiceName (void)       { return this->m_attrs[e_svc_name]; }
 const
-CType& CParams::ServiceType (void) const { return this->m_type; }
-CType& CParams::ServiceType (void)       { return this->m_type; }
+CSvcType& CParams::SvcType (void) const { return this->m_type; }
+CSvcType& CParams::SvcType (void)       { return this->m_type; }
 const
 CMode& CParams::StartMode (void) const { return this->m_mode; }
 CMode& CParams::StartMode (void)       { return this->m_mode; }
 
-#pragma endregion
-#pragma region cls::CStartMode{}
-
-using e_modes = CStartMode::e_modes;
-
-CStartMode::CStartMode (void) : m_mode(e_modes::eOnDemand) {}
-
-e_modes CStartMode::Get (void) const { return this->m_mode; }
-bool    CStartMode::Set (const dword_t _mode) {
-	const
-	bool b_changed = _mode != this->Get();
-	if (!b_changed) return false;
-
-	if (false){}
-	else if (_mode == e_modes::eAutoStart) this->m_mode = e_modes::eAutoStart;
-	else if (_mode == e_modes::eDisabled ) this->m_mode = e_modes::eDisabled ;
-	else if (_mode == e_modes::eOnDemand ) this->m_mode = e_modes::eOnDemand ;
-	else this->m_mode = e_modes::eUndefined;
-
-	return true;
-}
-
-CString CStartMode::To_str (const dword_t _mode) {
-	CString cs_out;
-	switch (_mode) {
-	case SERVICE_AUTO_START  : cs_out = _T("SERVICE_AUTO_START");   break;
-	case SERVICE_BOOT_START  : cs_out = _T("SERVICE_BOOT_START");   break;
-	case SERVICE_DEMAND_START: cs_out = _T("SERVICE_DEMAND_START"); break;
-	case SERVICE_DISABLED    : cs_out = _T("SERVICE_DISABLED");     break;
-	case SERVICE_SYSTEM_START: cs_out = _T("SERVICE_SYSTEM_START"); break;
-	default:
-		cs_out = TString().Format(_T("#UNDEF (%u)"), _mode);
-	}
-	return  cs_out;
-}
-
-#pragma endregion
-#pragma region cls::CType{}
-
-using e_types = CType::e_types;
-
-CType::CType (void) : m_type(e_types::eServece) {}
-
-e_types CType::Get (void) const { return this->m_type; }
-bool    CType::Set (const dword_t _type) {
-	const
-	bool b_changed = _type != this->Get();
-	if (!b_changed) return b_changed;
-
-	if (false) {}
-	else if (_type == e_types::eFileSysDrv ) this->m_type = e_types::eFileSysDrv;
-	else if (_type == e_types::eInteractive) this->m_type = e_types::eInteractive;
-	else if (_type == e_types::eKernelDrv  ) this->m_type = e_types::eKernelDrv;
-	else if (_type == e_types::eServece    ) this->m_type = e_types::eServece;
-	else if (_type == e_types::eSharedSvc  ) this->m_type = e_types::eSharedSvc;
-	else this->m_type = e_types::eUndefined;
-
-	return b_changed;
-}
-
-CString CType::To_str (const dword_t _type) {
-	CString cs_out;
-	switch (_type) {
-	case SERVICE_FILE_SYSTEM_DRIVER : cs_out = _T("SERVICE_FILE_SYSTEM_DRIVER");  break;
-	case SERVICE_KERNEL_DRIVER      : cs_out = _T("SERVICE_KERNEL_DRIVER");       break;
-	case SERVICE_WIN32_OWN_PROCESS  : cs_out = _T("SERVICE_WIN32_OWN_PROCESS");   break;
-	case SERVICE_WIN32_SHARE_PROCESS: cs_out = _T("SERVICE_WIN32_SHARE_PROCESS"); break;
-	case SERVICE_USER_OWN_PROCESS   : cs_out = _T("SERVICE_USER_OWN_PROCESS");    break;
-	case SERVICE_USER_SHARE_PROCESS : cs_out = _T("SERVICE_USER_SHARE_PROCESS");  break;
-	case SERVICE_INTERACTIVE_PROCESS: cs_out = _T("SERVICE_INTERACTIVE_PROCESS"); break;
-	default:
-		cs_out = TString().Format(_T("#UNDEF (%u)"), _type);
-	}
-	return  cs_out;
+bool CParams::Is_req_set (CError& _error) const {
+	_error <<__METHOD__<<__s_ok;
+	if (this->AccRights().Is_set() == false) return _error <<__e_inv_arg = _T("Access rights are not set;");
+	if (this->BinPath().IsEmpty()) return _error <<__e_inv_arg = _T("The path to service executable is not set;");
+	if (this->ServiceName().IsEmpty()) return _error <<__e_inv_arg = _T("The service name is not set;");
+	if (this->StartMode().Is_set() == false) return _error <<__e_inv_arg = _T("Service start mode is not set;");
+	if (this->SvcType().Is_set() == false) return _error <<__e_inv_arg = _T("Service type is not defined;");
+	return false == _error;
 }
 
 #pragma endregion

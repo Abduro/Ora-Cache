@@ -18,7 +18,7 @@ using namespace shared::sys_core::shell::_impl;
 
 CProcess:: CProcess (void) : m_id(0) {}
 CProcess:: CProcess (const CProcess& _ref) : CProcess() { *this = _ref; }
-CProcess:: CProcess (CProcess&& _victim) : CProcess() { *this = _victim; }
+CProcess:: CProcess (CProcess&& _other) : CProcess() { *this = _other; }
 CProcess::~CProcess (void) {}
 
 /////////////////////////////////////////////////////////////////////////////

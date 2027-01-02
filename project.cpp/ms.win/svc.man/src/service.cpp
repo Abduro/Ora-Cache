@@ -34,11 +34,14 @@ bool    CState::Set (const dword_t _flags) {
 #pragma endregion
 #pragma region cls::CStatus{}
 
-CStatus::CStatus (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service status is uknown;"); }
+CStatus::CStatus (void) : m_p_data(0) { this->m_error >>__CLASS__<<__METHOD__<<__e_blank = _T("Service status is uknown;"); }
+
+const
+svc_status_ptr CStatus::Handle (void) const { return this->m_p_data; }
 
 TError&  CStatus::Error (void) const { return this->m_error; }
 
-err_code CStatus::Query (const svc_ptr_t _p_service) {
+err_code CStatus::Query (const svc_ptr _p_service) {
 	_p_service;
 	this->m_error <<__METHOD__<<__s_ok;
 	if (nullptr == _p_service)
@@ -50,7 +53,7 @@ err_code CStatus::Query (const svc_ptr_t _p_service) {
 	if (false == !!::QueryServiceStatusEx(_p_service, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&svc_sta), sizeof(svc_sta), &n_size_req))
 		return this->m_error.Last();
 	// https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status_process ;
-	this->ServiceType().Set(svc_sta.dwServiceType);
+	this->SvcType().Set(svc_sta.dwServiceType);
 	this->State().Set(svc_sta.dwCurrentState);
 
 	return this->Error();
@@ -60,7 +63,7 @@ const
 CState&  CStatus::State (void) const { return this->m_state; }
 CState&  CStatus::State (void)       { return this->m_state; }
 const
-CType&   CStatus::ServiceType (void) const { return this->m_type; }
-CType&   CStatus::ServiceType (void)       { return this->m_type; }
+CSvcType& CStatus::SvcType (void) const { return this->m_type; }
+CSvcType& CStatus::SvcType (void)       { return this->m_type; }
 
 #pragma endregion

@@ -80,7 +80,7 @@ bool  CHeap::Is_stack  (const void* const _p_ptr) {
 CRawBuffer:: CRawBuffer (void) : m_pData(nullptr), m_dwSize(0) { m_error >> __CLASS__ << __METHOD__ << OLE_E_BLANK; }
 #if (0) // this class is not intended for managing data in heap memory sta
 CRawBuffer:: CRawBuffer (const CRawBuffer& _src) : CRawBuffer() { *this = _src; }
-CRawBuffer:: CRawBuffer (CRawBuffer&& _victim) : CRawBuffer() { *this = _victim; } // calling a default constructor looks like unnecessary;
+CRawBuffer:: CRawBuffer (CRawBuffer&& _other) : CRawBuffer() { *this = _other; } // calling a default constructor looks like unnecessary;
 #endif
 CRawBuffer::~CRawBuffer (void) {}
 
@@ -160,7 +160,7 @@ bool     CRawBuffer::IsValid (bool _verify) const {
 /////////////////////////////////////////////////////////////////////////////
 #if (0) // these operators are disabled;
 CRawBuffer& CRawBuffer::operator = (const CRawBuffer& _src) { _src; return *this; }
-CRawBuffer& CRawBuffer::operator = (CRawBuffer&& _victim) { _victim; return *this; }
+CRawBuffer& CRawBuffer::operator = (CRawBuffer&& _other) { _other; return *this; }
 #endif
 /////////////////////////////////////////////////////////////////////////////
 

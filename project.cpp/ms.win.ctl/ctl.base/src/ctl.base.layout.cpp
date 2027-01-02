@@ -152,7 +152,7 @@ CGap::operator int16_t (void) const { return this->Value(); }
 /////////////////////////////////////////////////////////////////////////////
 
 CGapSet:: CGapSet (void) {} CGapSet:: CGapSet (const CGapSet& _src) : CGapSet () { *this = _src; }
-CGapSet::~CGapSet (void) {} CGapSet:: CGapSet (CGapSet&& _victim) : CGapSet () { *this = _victim; }
+CGapSet::~CGapSet (void) {} CGapSet:: CGapSet (CGapSet&& _other) : CGapSet () { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -183,7 +183,7 @@ err_code  CGapSet::Set (const TRawGaps& _raw) {
 /////////////////////////////////////////////////////////////////////////////
 
 CGapSet& CGapSet::operator = (const CGapSet& _src) { *this << _src.Raw(); return *this; }
-CGapSet& CGapSet::operator = (CGapSet&& _victim) { *this = (const CGapSet&)_victim; _victim.Raw().clear(); return *this; }
+CGapSet& CGapSet::operator = (CGapSet&& _other) { *this = (const CGapSet&)_other; _other.Raw().clear(); return *this; }
 CGapSet& CGapSet::operator <<(const TRawGaps& _raw) { this->Set(_raw); return *this; }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -225,12 +225,12 @@ CMargin&  CMargin::operator >>(const int16_t _n_value) { TBase::Value(_n_value);
 /////////////////////////////////////////////////////////////////////////////
 #if (0)
 CMargins:: CMargins (void) : TBase() {} CMargins:: CMargins (const CMargins& _src) : CMargins () { *this = _src; }
-CMargins::~CMargins (void) {}           CMargins:: CMargins (CMargins&& _victim) : CMargins () { *this = _victim; }
+CMargins::~CMargins (void) {}           CMargins:: CMargins (CMargins&& _other) : CMargins () { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 
 CMargins& CMargins::operator = (const CMargins& _src) { (TBase&)*this << _src.Raw(); return *this; }
-CMargins& CMargins::operator = (CMargins&& _victim) { *this = (const CMargins&)_victim; _victim.Raw().clear(); return *this; }
+CMargins& CMargins::operator = (CMargins&& _other) { *this = (const CMargins&)_other; _other.Raw().clear(); return *this; }
 CMargins& CMargins::operator <<(const TRawMargins& _raw) { this->Set(_raw); return *this; }
 #endif
 /////////////////////////////////////////////////////////////////////////////

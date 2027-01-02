@@ -25,13 +25,13 @@ CTrackHandler& CEvents::Tracker (void) const { return m_evt_tracker; }
 CTrackHandler& CEvents::Tracker (void)       { return m_evt_tracker; }
 
 #if (0)
-err_code   CMsgMouseEvents::Arrogate (CMsgMouseEvents& _victim) {
+err_code   CMsgMouseEvents::Arrogate (CMsgMouseEvents& _other) {
 	m_error << __METHOD__ << __s_ok;
 
-	if (__failed(this->Buttons().Arrogate(_victim.Buttons())))
+	if (__failed(this->Buttons().Arrogate(_other.Buttons())))
 		return (m_error = this->Buttons().Error());
 
-	if (__failed(this->Tracker().Arrogate(_victim.Tracker())))
+	if (__failed(this->Tracker().Arrogate(_other.Tracker())))
 		return (m_error = this->Tracker().Error());
 
 	return m_error;

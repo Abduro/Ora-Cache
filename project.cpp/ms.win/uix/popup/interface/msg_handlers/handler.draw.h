@@ -50,7 +50,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace draw {
 		virtual l_result OnPaint (uint32_t, w_param, l_param, int32_t&);
 
 	public:
-		err_code  Arrogate (CHandler& _victim);
+		err_code  Arrogate (CHandler& _other);
 		err_code  Subscribe (IDrawEventSink*);
 		err_code  Unsubscribe (IDrawEventSink*);
 

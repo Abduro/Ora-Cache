@@ -22,7 +22,7 @@ CRectMesh:: CRectMesh (const uint32_t _n_left_top, const uint32_t _n_right_botto
 CRectMesh:: CRectMesh (const CRectMesh& _src) : CRectMesh() { *this = _src; }
 CRectMesh:: CRectMesh (const TRectMesh& _mesh) : CRectMesh() { *this << _mesh; }
 
-CRectMesh:: CRectMesh (CRectMesh&& _victim) : CRectMesh() { *this = _victim; }
+CRectMesh:: CRectMesh (CRectMesh&& _other) : CRectMesh() { *this = _other; }
 
 CRectMesh::~CRectMesh (void) {}
 
@@ -87,7 +87,7 @@ bool CRectMesh::Set (const TRectMesh& _mesh) {
 
 /////////////////////////////////////////////////////////////////////////////
 CRectMesh& CRectMesh::operator = (const CRectMesh& _src) { *this << _src.Raw(); return *this; }
-CRectMesh& CRectMesh::operator = (CRectMesh&& _victim) { *this = (const CRectMesh&)_victim; return *this; }
+CRectMesh& CRectMesh::operator = (CRectMesh&& _other) { *this = (const CRectMesh&)_other; return *this; }
 
 CRectMesh& CRectMesh::operator <<(const TRectMesh& _mesh) { this->Set(_mesh);  return *this; }
 CRectMesh& CRectMesh::operator <<(const uint32_t _n_left_top)     { this->LeftTop(_n_left_top); return *this; }
@@ -102,7 +102,7 @@ CTriMesh:: CTriMesh (void) : m_mesh{0}{}
 CTriMesh:: CTriMesh (const CTriMesh& _src) : CTriMesh() { *this = _src; }
 CTriMesh:: CTriMesh (const TTriMesh& _mesh) : CTriMesh() { *this << _mesh; }
 
-CTriMesh:: CTriMesh (CTriMesh&& _victim) : CTriMesh() { *this = _victim; }
+CTriMesh:: CTriMesh (CTriMesh&& _other) : CTriMesh() { *this = _other; }
 
 CTriMesh::~CTriMesh (void) {}
 
@@ -163,7 +163,7 @@ TTriMesh&  CTriMesh::Raw (void)       { return this->m_mesh; }
 /////////////////////////////////////////////////////////////////////////////
 
 CTriMesh&  CTriMesh::operator = (const CTriMesh& _src) { *this << _src.Raw(); return *this; }
-CTriMesh&  CTriMesh::operator = (CTriMesh&& _victim) { *this = (const CTriMesh&)_victim; return *this; }
+CTriMesh&  CTriMesh::operator = (CTriMesh&& _other) { *this = (const CTriMesh&)_other; return *this; }
 
 CTriMesh&  CTriMesh::operator <<(const TTriMesh& _mesh) { this->Raw() = _mesh; return *this; }
 
@@ -171,7 +171,7 @@ CTriMesh&  CTriMesh::operator <<(const TTriMesh& _mesh) { this->Raw() = _mesh; r
 
 CVertex:: CVertex (void) : m_vertex{0} {}
 CVertex:: CVertex (const CVertex& _src) : CVertex() { *this= _src; }
-CVertex:: CVertex (CVertex&& _victim) : CVertex() { *this = _victim; }
+CVertex:: CVertex (CVertex&& _other) : CVertex() { *this = _other; }
 CVertex::~CVertex (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -237,7 +237,7 @@ TVertex&  CVertex::Raw (void)       { return this->m_vertex; }
 /////////////////////////////////////////////////////////////////////////////
 
 CVertex&  CVertex::operator = (const CVertex& _src) { *this << _src.Raw(); return *this; }
-CVertex&  CVertex::operator = (CVertex&& _victim) { *this = (const CVertex&)_victim; return *this; }
+CVertex&  CVertex::operator = (CVertex&& _other) { *this = (const CVertex&)_other; return *this; }
 
 CVertex&  CVertex::operator <<(const point_t& _pt) { this->Point(_pt); return *this; }
 CVertex&  CVertex::operator <<(const TVertex& _vertex) { this->Raw() = _vertex; return *this; }

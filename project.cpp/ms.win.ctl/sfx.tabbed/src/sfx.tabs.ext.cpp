@@ -256,7 +256,7 @@ ex_ui::controls::CPane&   CPage::operator ()(void)       { return (      CPane&)
 
 CTab:: CTab (const uint16_t _id, _pc_sz _lp_sz_cap) : m_id(0), m_strip{0}, m_fake(false), m_index(0) {*this << _lp_sz_cap << _id; }
 CTab:: CTab (const CTab& _tab) : CTab() { *this = _tab; }
-CTab:: CTab (CTab&& _victim) : CTab() { *this = _victim; }
+CTab:: CTab (CTab&& _other) : CTab() { *this = _other; }
 CTab::~CTab (void) {}
 
 _pc_sz     CTab::Caption (void) const { return this->m_cap.GetString(); }
@@ -305,7 +305,7 @@ CTab&   CTab::operator =  (const CTab& _tab) {
 	this->m_index = _tab.m_index;  // no direct assigning of the index value;
 	return *this;
 }
-CTab&   CTab::operator =  (CTab&& _victim) { *this = (const CTab&)_victim; return *this; }
+CTab&   CTab::operator =  (CTab&& _other) { *this = (const CTab&)_other; return *this; }
 
 CTab&   CTab::operator << (_pc_sz _lp_sz_cap) { this->Caption() = _lp_sz_cap; return *this; }
 CTab&   CTab::operator << (const CString& _cs_cap) { this->Caption() = _cs_cap; return *this; }
@@ -459,8 +459,8 @@ err_code  CTabs::Reset (void) {
 }
 
 CTabs& CTabs::operator = (const CTabs& _src) { *this << _src.Raw() << _src.Events() << _src.Active(); return *this; }
-CTabs& CTabs::operator = (CTabs&& _victim) {
-	*this = (const CTabs&)_victim; return *this;
+CTabs& CTabs::operator = (CTabs&& _other) {
+	*this = (const CTabs&)_other; return *this;
 }
 
 CTabs& CTabs::operator <<(const int16_t _active_ndx) { this->Active(_active_ndx); return *this; }

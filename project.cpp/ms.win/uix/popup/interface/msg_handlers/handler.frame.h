@@ -175,7 +175,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace frame {
 		virtual l_result OnSizing   (uint32_t, w_param, l_param, int32_t&); // An application should return TRUE if it processes this message.
 
 	public:
-		err_code   Arrogate(CHandler& _victim);
+		err_code   Arrogate(CHandler& _other);
 		err_code   Subscribe(IFrameEventSink*);
 		err_code   Unsubscribe(IFrameEventSink*);
 

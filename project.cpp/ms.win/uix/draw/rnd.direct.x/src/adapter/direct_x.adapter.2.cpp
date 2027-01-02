@@ -165,7 +165,7 @@ using namespace ex_ui::draw::direct_x::_impl;
 
 CAdapter:: CAdapter (void) : m_info{0} { this->m_error >> __CLASS__ << __METHOD__ << __e_not_inited; }
 CAdapter:: CAdapter (const CAdapter& _ref) : CAdapter() { *this = _ref; }
-CAdapter:: CAdapter (CAdapter&& _victim) : CAdapter() { *this = _victim; }
+CAdapter:: CAdapter (CAdapter&& _other) : CAdapter() { *this = _other; }
 CAdapter::~CAdapter (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -231,8 +231,8 @@ err_code     CAdapter::Ptr (const TAdapterPtr& _p_ptr) {
 
 CAdapter&  CAdapter::operator = (const CAdapter& _ref) { *this << _ref.Info() << _ref.Ptr() << _ref.Props(); return *this; }
 
-CAdapter&  CAdapter::operator = (CAdapter&& _victim) {
-	*this = _victim; return *this; // no move operation is actually made;
+CAdapter&  CAdapter::operator = (CAdapter&& _other) {
+	*this = _other; return *this; // no move operation is actually made;
 }
 
 CAdapter&  CAdapter::operator <<(const CProps& _props) { this->Props() = _props; return *this; }

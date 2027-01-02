@@ -76,7 +76,7 @@ namespace _impl {
 
 COutput:: COutput (void) : m_desc{0}, m_mode{0} { this->m_error >>__CLASS__ << __METHOD__ << __e_not_inited; }
 COutput:: COutput (const COutput& _src) : COutput() { *this = _src; }
-COutput:: COutput (COutput&& _victim) : COutput() { *this = _victim; }
+COutput:: COutput (COutput&& _other) : COutput() { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -172,9 +172,9 @@ err_code     COutput::Ptr (const TOutputPtr& _p_out) {
 /////////////////////////////////////////////////////////////////////////////
 
 COutput&     COutput::operator = (const COutput& _src) { *this << _src.Ptr() << _src.GetDesc(); return *this; }
-COutput&     COutput::operator = (COutput&& _victim) {
+COutput&     COutput::operator = (COutput&& _other) {
 
-	*this = (const COutput&)_victim;
+	*this = (const COutput&)_other;
 	return *this;
 }
 COutput&     COutput::operator <<(const TOutDesc& _desc) { this->m_desc = _desc; return *this; }

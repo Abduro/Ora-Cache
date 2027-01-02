@@ -17,7 +17,7 @@ using namespace ::shared::sys_core::com;
 
 CCoMode:: CCoMode (void) : m_code(0), m_alias(_T("$undef")), m_desc(_T("$not_set")) {}
 CCoMode:: CCoMode (const CCoMode& _src) : CCoMode() { *this = _src; }
-CCoMode:: CCoMode (CCoMode&& _victim) : CCoMode() { *this = _victim; }
+CCoMode:: CCoMode (CCoMode&& _other) : CCoMode() { *this = _other; }
 CCoMode:: CCoMode (dword_t _code, _pc_sz _p_alias, _pc_sz _p_desc) : CCoMode() { *this >> _p_alias << _code << _p_desc; }
 CCoMode::~CCoMode (void) {}
 
@@ -72,7 +72,7 @@ CString CCoMode::Print (const e_print e_opt) const {
 void    CCoMode::Set  (dword_t _code, _pc_sz _p_alias, _pc_sz _p_desc) { *this >> _p_alias << _code << _p_desc; }
 
 CCoMode& CCoMode::operator = (const CCoMode& _src) { *this >> _src.Alias() << _src.Code() << _src.Desc(); return *this;}
-CCoMode& CCoMode::operator = (CCoMode&& _victim) { *this = _victim; _victim.Clear(); return *this; }
+CCoMode& CCoMode::operator = (CCoMode&& _other) { *this = _other; _other.Clear(); return *this; }
 CCoMode& CCoMode::operator >>(_pc_sz _p_alias) { this->Alias(_p_alias); return *this; }
 CCoMode& CCoMode::operator <<(dword_t _code)     { this->Code(_code); return *this; }
 CCoMode& CCoMode::operator <<(_pc_sz _p_desc)  { this->Desc(_p_desc); return *this; }

@@ -95,7 +95,7 @@ CSet:: CSet (const CSet& _src) : CSet() { *this = _src; }
 CSet:: CSet (const rgb_color _dark, const rgb_color _mid, const rgb_color _lt, _pc_sz _lp_sz_nm, _pc_sz _lp_sz_ds) {
 	m_clr[0] = _dark; m_clr[1] = _mid; m_clr[2] = _lt; m_name = _lp_sz_nm; m_desc = _lp_sz_ds;
 }
-CSet:: CSet (CSet&& _victim) : CSet() { *this = _victim; }
+CSet:: CSet (CSet&& _other) : CSet() { *this = _other; }
 CSet::~CSet (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -172,8 +172,8 @@ CSet& CSet::operator = (const CSet& _src) {
 	this->C0() = _src.C0(); this->C1() = _src.C1(); this->C2() = _src.C2(); this->Name() = _src.Name(); this->Desc() = _src.Desc();
 	return *this;
 }
-CSet& CSet::operator = (CSet&& _victim) {
-	*this = (const CSet&)_victim; return *this;
+CSet& CSet::operator = (CSet&& _other) {
+	*this = (const CSet&)_other; return *this;
 }
 
 /////////////////////////////////////////////////////////////////////////////

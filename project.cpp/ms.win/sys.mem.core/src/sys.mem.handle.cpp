@@ -34,7 +34,7 @@ using namespace shared::memory::_impl;
 
 THandle:: CHandle (const handle _value, bool _b_managed) : m_value(_value), m_managed(_b_managed) { m_error >>__CLASS__<<__METHOD__<<__e_not_inited; }
 THandle:: CHandle (const CHandle& _ref) : CHandle() { *this = _ref; }
-THandle:: CHandle (THandle&& _victim) { *this = _victim; }
+THandle:: CHandle (THandle&& _other) { *this = _other; }
 THandle::~CHandle (void) { if (this->Is()) this->Close(); }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -187,14 +187,14 @@ THandle::operator bool (void) const { return this->Managed(); }
 
 PHANDLE   THandle::operator & (void)  { return &m_value; }
 
-THandle&  THandle::operator = (THandle&& _victim) {
+THandle&  THandle::operator = (THandle&& _other) {
 
 	if (this->Is()) // it is the rare case in this context, but it must be taken into account anyway;
 		this->Close();
 
-	this->m_error = _victim.Error();
-	this->m_value = _victim.m_value; _victim.m_value = __inv_handle_val;
-	this->m_managed = _victim.Managed(); _victim.Managed(false);
+	this->m_error = _other.Error();
+	this->m_value = _other.m_value; _other.m_value = __inv_handle_val;
+	this->m_managed = _other.Managed(); _other.Managed(false);
 
 	return *this;
 }

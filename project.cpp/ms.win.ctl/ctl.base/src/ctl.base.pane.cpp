@@ -153,7 +153,7 @@ CLayout&  CLayout::operator <<(const CPadding& _padding) { this->Padding() = _pa
 
 /////////////////////////////////////////////////////////////////////////////
 
-CPane:: CPane (void) : m_pane_id(0) {} CPane:: CPane (CPane&& _victim) : CPane() { *this = _victim; }
+CPane:: CPane (void) : m_pane_id(0) {} CPane:: CPane (CPane&& _other) : CPane() { *this = _other; }
 CPane:: CPane (const CPane& _src) : CPane() { *this = _src; }
 CPane::~CPane (void) {}
 
@@ -168,7 +168,7 @@ bool     CPane::Id (const uint32_t _n_id) {
 }
 
 CPane&  CPane::operator = (const CPane& _src) { *this << _src.Borders() << _src.Id(); return *this; }
-CPane&  CPane::operator = (CPane&& _victim) { *this = (const CPane&)_victim; return *this; }
+CPane&  CPane::operator = (CPane&& _other) { *this = (const CPane&)_other; return *this; }
 
 CPane&  CPane::operator <<(const CBorders& _borders) { this->Borders() = _borders; return *this; }
 CPane&  CPane::operator <<(const uint32_t _id ) { this->Id(_id); return *this; }
@@ -176,7 +176,7 @@ CPane&  CPane::operator <<(const uint32_t _id ) { this->Id(_id); return *this; }
 #if (0)
 /////////////////////////////////////////////////////////////////////////////
 
-CPane:: CPane (void) {} CPane:: CPane (CPane&& _victim) : CPane() { *this = _victim; }
+CPane:: CPane (void) {} CPane:: CPane (CPane&& _other) : CPane() { *this = _other; }
 CPane:: CPane (const CPane& _src) : CPane() { *this = _src; }
 CPane::~CPane (void) {}
 
@@ -259,7 +259,7 @@ CString   CPane::Print(const e_print _e_opt/* = e_print::e_all*/, _pc_sz _p_pfx/
 /////////////////////////////////////////////////////////////////////////////
 
 CPane&  CPane::operator = (const CPane& _src) { *this << _src.Format() << _src.Layout(); return *this; }
-CPane&  CPane::operator = (CPane&& _victim) { *this = (const CPane&)_victim; return *this; }
+CPane&  CPane::operator = (CPane&& _other) { *this = (const CPane&)_other; return *this; }
 
 CPane&  CPane::operator <<(const CFormat&  _format ) { this->Format()  = _format ; return *this; }
 CPane&  CPane::operator <<(const CLayout&  _layout ) { this->Layout()  = _layout ; return *this; }

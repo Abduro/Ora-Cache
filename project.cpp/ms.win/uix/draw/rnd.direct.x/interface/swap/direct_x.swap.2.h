@@ -71,7 +71,7 @@ namespace ex_ui { namespace draw { namespace direct_x { namespace _12 {
 	public:
 		 CDesc_Wrap (void) : m_desc{0} {}
 		 CDesc_Wrap (const CDesc_Wrap& _src) = delete;
-		 CDesc_Wrap (CDesc_Wrap&& _victim) = delete;
+		 CDesc_Wrap (CDesc_Wrap&& _other) = delete;
 		~CDesc_Wrap (void) = default;
 
 	public:
@@ -86,7 +86,7 @@ namespace ex_ui { namespace draw { namespace direct_x { namespace _12 {
 		TSwapDesc  m_desc;
 	public:
 		CDesc_Wrap& operator = (const CDesc_Wrap& _src) = delete;
-		CDesc_Wrap& operator = (CDesc_Wrap&& _victim) = delete;
+		CDesc_Wrap& operator = (CDesc_Wrap&& _other) = delete;
 	};
 
 	typedef ::std::shared_ptr<CDesc_Wrap> TDescWrapPtr;

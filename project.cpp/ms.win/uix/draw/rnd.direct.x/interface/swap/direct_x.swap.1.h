@@ -47,7 +47,7 @@ namespace ex_ui { namespace draw { namespace direct_x { namespace _11 {
 
 	public:
 		CDesc_Wrap& operator = (const CDesc_Wrap& _src);
-		CDesc_Wrap& operator = (CDesc_Wrap&& _victim) = delete;
+		CDesc_Wrap& operator = (CDesc_Wrap&& _other) = delete;
 		CDesc_Wrap& operator <<(const TSwapDesc&);
 		CDesc_Wrap& operator <<(HWND const _h_target);
 

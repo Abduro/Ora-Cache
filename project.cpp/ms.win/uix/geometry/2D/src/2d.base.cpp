@@ -18,7 +18,7 @@ using namespace geometry::_2D::base;
 
 CPoint:: CPoint (int32_t _x, int32_t _y) : m_point{_x, _y} {}
 CPoint:: CPoint (const CPoint& _src) : CPoint() { *this = _src; }
-CPoint:: CPoint (CPoint&& _victim) : CPoint() { *this = _victim; }
+CPoint:: CPoint (CPoint&& _other) : CPoint() { *this = _other; }
 CPoint::~CPoint (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -68,9 +68,9 @@ CString CPoint::Print (const e_print e_opt) const {
 
 CPoint& CPoint::operator = (const CPoint& _src) { *this << _src.X() >> _src.Y(); return *this; }
 
-CPoint& CPoint::operator = (CPoint&& _victim) {
+CPoint& CPoint::operator = (CPoint&& _other) {
 
-	*this = _victim; _victim.Set(0,0); return *this;
+	*this = _other; _other.Set(0,0); return *this;
 }
 
 CPoint& CPoint::operator <<(const int32_t _x) { this->X(_x); return *this; }
@@ -96,7 +96,7 @@ TPoint  operator - (const TPoint& _lsv, const TPoint& _rsv) { return TPoint(_lsv
 
 CPoints:: CPoints (const uint32_t _n_count) { *this << _n_count; }
 CPoints:: CPoints (const CPoints& _src) : CPoints() { *this = _src; }
-CPoints:: CPoints (CPoints&& _victim) : CPoints() { *this = _victim; }
+CPoints:: CPoints (CPoints&& _other) : CPoints() { *this = _other; }
 CPoints::~CPoints (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -185,8 +185,8 @@ err_code  CPoints::Rem (const uint32_t _ndx) {
 /////////////////////////////////////////////////////////////////////////////
 
 CPoints&  CPoints::operator = (const CPoints& _src) { this->Raw() = _src.Raw(); return *this; }
-CPoints&  CPoints::operator = (CPoints&& _victim) {
-	*this = _victim; _victim.Raw().clear(); return *this; // no swap is used yet;
+CPoints&  CPoints::operator = (CPoints&& _other) {
+	*this = _other; _other.Raw().clear(); return *this; // no swap is used yet;
 }
 
 CPoints&  CPoints::operator <<(const t_raw_pts& _pts) { this->Raw() = _pts; return *this; }
@@ -219,7 +219,7 @@ bool CPoints::operator != (const CPoints& _rhv) const {
 
 CPoint_2:: CPoint_2 (const int32_t _x, const int32_t _y) : TBase(_x, _y) {}
 CPoint_2:: CPoint_2 (const CPoint_2& _src) : CPoint_2() { *this = _src; }
-CPoint_2:: CPoint_2 (CPoint_2&& _victim) : CPoint_2() { *this = _victim; }
+CPoint_2:: CPoint_2 (CPoint_2&& _other) : CPoint_2() { *this = _other; }
 CPoint_2::~CPoint_2 (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -251,7 +251,7 @@ CString    CPoint_2::Print (const e_print e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CPoint_2& CPoint_2::operator = (const CPoint_2& _src) { (TBase&)*this = (const TBase&)_src; *this << _src.Marker(); return *this; }
-CPoint_2& CPoint_2::operator = (CPoint_2&& _victim) { *this = _victim; return *this; }
+CPoint_2& CPoint_2::operator = (CPoint_2&& _other) { *this = _other; return *this; }
 CPoint_2& CPoint_2::operator <<(const CMarker& _marker) { this->Marker() = _marker; return *this; }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -294,7 +294,7 @@ using namespace geometry::_2D::base::_impl;
 
 CSize:: CSize (int32_t _width, int32_t _height) : m_size{_width, _height} {}
 CSize:: CSize (const CSize& _src) : CSize() { *this = _src; }
-CSize:: CSize (CSize&& _victim) : CSize() { *this = _victim; }
+CSize:: CSize (CSize&& _other) : CSize() { *this = _other; }
 CSize::~CSize (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -357,9 +357,9 @@ bool    CSize::Width (const int32_t _value) { return this->W(_value); }
 
 CSize&  CSize::operator = (const CSize& _src) { *this >> _src.H() << _src.W(); return *this; }
 
-CSize&  CSize::operator = (CSize&& _victim) {
+CSize&  CSize::operator = (CSize&& _other) {
 
-	*this = _victim; _victim.Set(0, 0);
+	*this = _other; _other.Set(0, 0);
 	return *this;
 }
 
@@ -379,7 +379,7 @@ bool CSize::operator != (const CSize& _rsv) const { return (this->H() != _rsv.H(
 CSize_U:: CSize_U (void) : m_size{0,0} {}
 CSize_U:: CSize_U (const uint32_t _width, const uint32_t _height) : CSize_U() { *this >> _height << _width; }
 CSize_U:: CSize_U (const CSize_U& _src) : CSize_U() { *this = _src; }
-CSize_U:: CSize_U (CSize_U&& _victim) : CSize_U() { *this = _victim; }
+CSize_U:: CSize_U (CSize_U&& _other) : CSize_U() { *this = _other; }
 CSize_U::~CSize_U (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -446,9 +446,9 @@ bool     CSize_U::Width (const uint32_t _value) { return this->W(_value); }
 /////////////////////////////////////////////////////////////////////////////
 
 CSize_U& CSize_U::operator = (const CSize_U& _src) { *this >> _src.H() << _src.W(); return *this; }
-CSize_U& CSize_U::operator = (CSize_U&& _victim) {
+CSize_U& CSize_U::operator = (CSize_U&& _other) {
 
-	*this = _victim; _victim.Set(0,0); return *this;
+	*this = _other; _other.Set(0,0); return *this;
 }
 
 CSize_U& CSize_U::operator <<(const uint32_t _width) { this->W(_width); return *this; }
@@ -477,7 +477,7 @@ TSizeU  operator - (const TSizeU& _lsv, const TSizeU& _rsv) { return TSizeU(_lsv
 #if (1)
 CPosition:: CPosition (const TPoint& _anchor, const TSizeU& _size) { *this << _anchor << _size; }
 CPosition:: CPosition (const CPosition& _src) : CPosition() { *this = _src; }
-CPosition:: CPosition (CPosition&& _victim) : CPosition() { *this = _victim; }
+CPosition:: CPosition (CPosition&& _other) : CPosition() { *this = _other; }
 #endif
 /////////////////////////////////////////////////////////////////////////////
 const
@@ -519,7 +519,7 @@ CSize_U&    CPosition::Size (void)       { return this->m_size; }
 
 CPosition&  CPosition::operator = (const CPosition& _src) { *this << _src.Anchor() << _src.Size(); return *this; }
 
-CPosition&  CPosition::operator = (CPosition&& _victim) { *this = (const CPosition&)_victim; return *this; }
+CPosition&  CPosition::operator = (CPosition&& _other) { *this = (const CPosition&)_other; return *this; }
 
 CPosition&  CPosition::operator <<(const CPoint& _anchor) { this->Anchor() = _anchor; return *this; }
 CPosition&  CPosition::operator <<(const point_t&  _pt) { this->Anchor() << _pt; return *this; }

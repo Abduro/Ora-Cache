@@ -10,7 +10,7 @@ using namespace shared::xml::ms;
 
 CErr_Desc:: CErr_Desc (void) : m_code(0) {}
 CErr_Desc:: CErr_Desc (const CErr_Desc& _src) : CErr_Desc() { *this = _src; }
-CErr_Desc:: CErr_Desc (CErr_Desc&& _victim) : CErr_Desc() { *this = _victim; }
+CErr_Desc:: CErr_Desc (CErr_Desc&& _other) : CErr_Desc() { *this = _other; }
 CErr_Desc::~CErr_Desc (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -113,7 +113,7 @@ err_code  CErr_Desc::Set (const TErrorPtr _p_from) {
 /////////////////////////////////////////////////////////////////////////////
 
 CErr_Desc& CErr_Desc::operator = (const CErr_Desc& _src) { *this << _src.Code() << _src.Reason() >> _src.Text(); return *this; }
-CErr_Desc& CErr_Desc::operator = (CErr_Desc&& _victim) { *this = (const CErr_Desc&)_victim; return *this; }
+CErr_Desc& CErr_Desc::operator = (CErr_Desc&& _other) { *this = (const CErr_Desc&)_other; return *this; }
 
 CErr_Desc& CErr_Desc::operator <<(const long _n_code) { this->Code(_n_code); return *this; }
 CErr_Desc& CErr_Desc::operator <<(_pc_sz _p_reason) { this->Reason(_p_reason); return *this; }
@@ -123,7 +123,7 @@ CErr_Desc& CErr_Desc::operator >>(_pc_sz _for_fixing) { this->Text(_for_fixing);
 
 CErr_Pos:: CErr_Pos (void) : m_col(not_set), m_row(not_set), m_offset(not_set) {}
 CErr_Pos:: CErr_Pos (const CErr_Pos& _src) : CErr_Pos() { *this = _src; }
-CErr_Pos:: CErr_Pos (CErr_Pos&& _victim) : CErr_Pos() { *this = _victim; }
+CErr_Pos:: CErr_Pos (CErr_Pos&& _other) : CErr_Pos() { *this = _other; }
 CErr_Pos::~CErr_Pos (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -227,7 +227,7 @@ bool  CErr_Pos::Set (const long _n_col, const long _n_row, const long _n_offset)
 /////////////////////////////////////////////////////////////////////////////
 
 CErr_Pos& CErr_Pos::operator = (const CErr_Pos& _src) { *this << _src.Col() ^ _src.Row() >> _src.Offset(); return *this; }
-CErr_Pos& CErr_Pos::operator = (CErr_Pos&& _victim) { *this = (const CErr_Pos&)_victim; return *this; }
+CErr_Pos& CErr_Pos::operator = (CErr_Pos&& _other) { *this = (const CErr_Pos&)_other; return *this; }
 
 CErr_Pos& CErr_Pos::operator <<(const long _n_col)    { this->Col(_n_col); return *this; }
 CErr_Pos& CErr_Pos::operator ^ (const long _n_row)    { this->Row(_n_row); return *this; }

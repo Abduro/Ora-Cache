@@ -24,7 +24,7 @@ TParentPtr& CParent::Ptr (void)       { return this->m_p_parent; }
 
 CAdapter:: CAdapter (void) : m_info{0} { this->m_error >> __CLASS__ << __METHOD__  <<  __e_not_inited; }
 CAdapter:: CAdapter (const CAdapter& _src) : CAdapter() { *this = _src; }
-CAdapter:: CAdapter (CAdapter&& _victim) : CAdapter() { *this = _victim; }
+CAdapter:: CAdapter (CAdapter&& _other) : CAdapter() { *this = _other; }
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -198,9 +198,9 @@ err_code  CAdapter::UpdateInfo (void) {
 
 CAdapter& CAdapter::operator = (const CAdapter& _src) { *this << _src.Ptr() << _src.Info(); return *this; }
 
-CAdapter& CAdapter::operator = (CAdapter&& _victim) {
-	_victim;
-	*this = (const CAdapter&)_victim; // clear operation is made automatically on destroying the input object;
+CAdapter& CAdapter::operator = (CAdapter&& _other) {
+	_other;
+	*this = (const CAdapter&)_other; // clear operation is made automatically on destroying the input object;
 	return *this;
 }
 

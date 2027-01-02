@@ -50,7 +50,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace mouse {
 	};
 
 #if (0)
-	err_code   Arrogate (CMsgMouseEvents& _victim);  // fore move operation;
+	err_code   Arrogate (CMsgMouseEvents& _other);  // fore move operation;
 #endif
 }}}}
 

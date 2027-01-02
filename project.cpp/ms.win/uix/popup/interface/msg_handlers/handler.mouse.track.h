@@ -94,7 +94,7 @@ namespace ex_ui { namespace message { namespace handlers { namespace mouse {
 		err_code  IsTurned (const bool _b_on_off );
 
 	public:
-		err_code  Arrogate (CTrackHandler& _victim);
+		err_code  Arrogate (CTrackHandler& _other);
 		err_code  Subscribe (ITrackEventSink*);
 		err_code  Unsubscribe (ITrackEventSink*);
 

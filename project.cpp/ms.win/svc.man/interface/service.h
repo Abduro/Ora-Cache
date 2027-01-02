@@ -36,27 +36,31 @@ namespace shared { namespace service { using namespace shared::service::defs;
 		CState& operator = (const CState&) = delete; CState& operator = (CState&&) = delete;
 		dword_t m_flags;
 	};
+	// https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status ;
 	// https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-queryservicestatusex ;
 	class CStatus {
 	public:
 		CStatus (void); CStatus (const CStatus&) = delete; CStatus (CStatus&&) = delete; ~CStatus (void) = default;
 
+		const
+		svc_status_ptr Handle (void) const;
+
 		TError&  Error (void) const;
-		err_code Query (const svc_ptr_t);  // queries current status of a service by its pointer;
+		err_code Query (const svc_ptr);  // queries current status of a service by its pointer;
 		const 
 		CState&  State (void) const;
 		CState&  State (void) ;
 		const
-		CType&   ServiceType (void) const;
-		CType&   ServiceType (void);
+		CSvcType& SvcType (void) const;
+		CSvcType& SvcType (void);
 
 	private:
 		CStatus& operator = (const CStatus&) = delete; CStatus& operator = (CStatus&&) = delete;
+		svc_status_ptr m_p_data;
 		CError   m_error;
-		CType    m_type;
+		CSvcType m_type;
 		CState   m_state;
 	};
-
 }}
 
 #endif/*_SERVICE_H_INCLUDED*/

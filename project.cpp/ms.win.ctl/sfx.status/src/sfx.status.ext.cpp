@@ -24,7 +24,7 @@ namespace ex_ui { namespace controls { namespace sfx { namespace status { namesp
 
 CLayout:: CLayout (void) : TBase(), m_fixed(0) {}
 CLayout:: CLayout (const CLayout& _src) : CLayout() { (TBase&)*this = (const TBase&)_src; }
-CLayout:: CLayout (CLayout&& _victim) : CLayout() { (TBase&)*this = (const TBase&)_victim; }
+CLayout:: CLayout (CLayout&& _other) : CLayout() { (TBase&)*this = (const TBase&)_other; }
 
 uint32_t  CLayout::Fixed (void) const { return this->m_fixed; }
 bool      CLayout::Fixed (const uint32_t _n_value) {
@@ -47,7 +47,7 @@ CLayout&  CLayout::operator <<(const uint32_t _n_fixed) { this->Fixed(_n_fixed);
 /////////////////////////////////////////////////////////////////////////////
 
 CPane:: CPane (void) : TBase(), m_evt_sink(0) {}
-CPane:: CPane (const CPane& _src) : CPane() { *this = _src; } CPane:: CPane (CPane&& _victim) : CPane () { *this = (const CPane&)_victim; }
+CPane:: CPane (const CPane& _src) : CPane() { *this = _src; } CPane:: CPane (CPane&& _other) : CPane () { *this = (const CPane&)_other; }
 CPane::~CPane (void) {}
 
 /////////////////////////////////////////////////////////////////////////////

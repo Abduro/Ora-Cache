@@ -12,7 +12,7 @@ CGradient:: CGradient (void) : m_b_vert(false) { this->c0().Is() = this->c1().Is
 CGradient:: CGradient (const CColor& _from, const CColor& _to) : CGradient() { *this << _from >> _to; }
 CGradient:: CGradient (const rgb_color _from, const rgb_color _to) : CGradient() { this->Set(_from, _to);  }
 CGradient:: CGradient (const CGradient& _src) : CGradient() { *this = _src; }
-CGradient:: CGradient (CGradient&& _victim) : CGradient() { *this = _victim; }
+CGradient:: CGradient (CGradient&& _other) : CGradient() { *this = _other; }
 CGradient::~CGradient (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -106,7 +106,7 @@ err_code    CGradient::Set (const rgb_color _from, const rgb_color _to) {
 
 CGradient&  CGradient::operator = (const CGradient& _src) { *this << _src.From() >> _src.To() << _src.IsVert();  return *this;}
 
-CGradient&  CGradient::operator = (CGradient&& _victim) { *this = (const CGradient&)_victim; return *this; }
+CGradient&  CGradient::operator = (CGradient&& _other) { *this = (const CGradient&)_other; return *this; }
 
 CGradient&  CGradient::operator <<(const bool _b_vert) { this->IsVert() = _b_vert; return *this; }
 CGradient&  CGradient::operator <<(const CSet& _set) { this->Set(_set); return *this; }

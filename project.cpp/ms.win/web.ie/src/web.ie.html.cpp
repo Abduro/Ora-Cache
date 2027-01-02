@@ -244,7 +244,7 @@ err_code CInput::Text (_pc_sz _p_text) {
 #pragma region cls::COption{}
 
 COption::COption (void) : m_selected(false){}
-COption::COption (COption&& _victim) : COption() { *this = _victim; }
+COption::COption (COption&& _other) : COption() { *this = _other; }
 COption::COption (const COption& _src) : COption() { *this = _src; }
 
 bool     COption::Selected (void) const { return this->m_selected; }
@@ -260,8 +260,8 @@ COption& COption::operator = (const COption& _src) { *this << _src.Text() << _sr
 COption& COption::operator <<(_pc_sz _p_text) { this->Text(_p_text); return *this; }
 COption& COption::operator <<(const CValue& _value) { this->Value() = _value; return *this; }
 
-COption& COption::operator = (COption&& _victim) {
-	*this = (const COption&)_victim; return *this;
+COption& COption::operator = (COption&& _other) {
+	*this = (const COption&)_other; return *this;
 }
 
 #pragma endregion

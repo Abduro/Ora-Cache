@@ -77,7 +77,7 @@ using namespace ex_ui::message::handlers::mouse::buttons::_impl;
 
 CAction:: CAction (const e_type _type) : m_type(_type) {}
 CAction:: CAction (const CAction& _src) : CAction() { *this = _src; }
-CAction:: CAction (CAction&& _victim) : CAction() { *this = _victim; }
+CAction:: CAction (CAction&& _other) : CAction() { *this = _other; }
 CAction::~CAction (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -113,7 +113,7 @@ CString   CAction::Print(const e_print e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CAction&  CAction::operator = (const CAction& _src) { *this << _src.Type(); return *this; }
-CAction&  CAction::operator = (CAction&& _victim)  { *this = _victim; _victim.Type(e_type::e__undef); return *this; }
+CAction&  CAction::operator = (CAction&& _other)  { *this = _other; _other.Type(e_type::e__undef); return *this; }
 CAction&  CAction::operator <<(const e_type _type)  { this->Type(_type);  return *this; }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -512,7 +512,7 @@ using e_where = CPlace::e_where;
 
 CPlace:: CPlace (const e_where _place) : m_place (_place) {}
 CPlace:: CPlace (const CPlace& _src) : CPlace() { *this = _src; }
-CPlace:: CPlace (CPlace&& _victim) : CPlace() { *this = _victim; }
+CPlace:: CPlace (CPlace&& _other) : CPlace() { *this = _other; }
 CPlace::~CPlace (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -545,14 +545,14 @@ CString  CPlace::Print(const e_print e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CPlace& CPlace::operator = (const CPlace& _src) { *this << _src.Where(); return *this; }
-CPlace& CPlace::operator = (CPlace&& _victim)   { *this = _victim; _victim.Where(e_where::e__Undef); return *this; }
+CPlace& CPlace::operator = (CPlace&& _other)   { *this = _other; _other.Where(e_where::e__Undef); return *this; }
 CPlace& CPlace::operator <<(const e_where _place){ this->Where(_place); return *this; }
 
 /////////////////////////////////////////////////////////////////////////////
 
 CVirtualKeys:: CVirtualKeys (const uint32_t _raw_keys) : m_keys(_raw_keys) {}
 CVirtualKeys:: CVirtualKeys (const CVirtualKeys& _src) : CVirtualKeys() { *this = _src; }
-CVirtualKeys:: CVirtualKeys (CVirtualKeys&& _victim  ) : CVirtualKeys() { *this= _victim; }
+CVirtualKeys:: CVirtualKeys (CVirtualKeys&& _other  ) : CVirtualKeys() { *this= _other; }
 CVirtualKeys::~CVirtualKeys (void) {}
 
 ////////////////////////////////////////////////////////////////////////////
@@ -597,6 +597,6 @@ CString  CVirtualKeys::Print (const e_print e_opt) const {
 /////////////////////////////////////////////////////////////////////////////
 
 CVirtualKeys&  CVirtualKeys::operator = (const CVirtualKeys& _src) { this->Set(_src.Get(), false); return *this; }
-CVirtualKeys&  CVirtualKeys::operator = (CVirtualKeys&& _victim) { *this = _victim; _victim.Set(0, false); return *this; }
+CVirtualKeys&  CVirtualKeys::operator = (CVirtualKeys&& _other) { *this = _other; _other.Set(0, false); return *this; }
 
 CVirtualKeys&  CVirtualKeys::operator <<(const uint32_t _keys) { this->Set(_keys, true); return *this; }

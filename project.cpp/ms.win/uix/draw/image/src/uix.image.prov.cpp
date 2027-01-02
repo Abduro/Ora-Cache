@@ -96,14 +96,14 @@ const
 t_size&   CResult::Size  (void) const { return this->m_size; }
 t_size&   CResult::Size  (void)       { return this->m_size; }
 
-CResult&  CResult::operator = (CResult&& _victim) {
-	_victim;
+CResult&  CResult::operator = (CResult&& _other) {
+	_other;
 	if (__is_okay(this->Reset())) {
 
-		HBitmap bmp_ = _victim.Detach();
+		HBitmap bmp_ = _other.Detach();
 	
 		this->Attach(bmp_);
-		this->Size() = _victim.Size();
+		this->Size() = _other.Size();
 	
 	}
 
@@ -114,7 +114,7 @@ CResult&  CResult::operator = (CResult&& _victim) {
 
 CDataProvider:: CDataProvider (void) { this->m_error >> __CLASS__ << __METHOD__ << __e_not_inited; }
 CDataProvider:: CDataProvider (const CDataProvider& _src) : CDataProvider() { *this = _src; }
-CDataProvider:: CDataProvider (CDataProvider&&  _victim ) : CDataProvider() { *this = _victim; }
+CDataProvider:: CDataProvider (CDataProvider&&  _other ) : CDataProvider() { *this = _other; }
 CDataProvider::~CDataProvider (void) {}
 
 //////////////////////////////////////////////////////////////////////////////
@@ -259,4 +259,4 @@ CResult&  CDataProvider::Result(void) const { return this->m_result; }
 /////////////////////////////////////////////////////////////////////////////
 
 CDataProvider&  CDataProvider::operator = (const CDataProvider& _src) { _src; return *this; }
-CDataProvider&  CDataProvider::operator = (CDataProvider&& _victim ) { *this = (const CDataProvider&)_victim; return *this; }
+CDataProvider&  CDataProvider::operator = (CDataProvider&& _other ) { *this = (const CDataProvider&)_other; return *this; }

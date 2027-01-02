@@ -47,7 +47,7 @@ COblong:: COblong (const int32_t _left, const int32_t _top, const int32_t _right
 	*this << rect_t{_left, _top, _right, _bottom};
 }
 COblong:: COblong (const rect_t& _rect) : COblong() { *this << _rect; }
-COblong:: COblong (COblong&& _victim) : COblong() { *this = _victim; }
+COblong:: COblong (COblong&& _other) : COblong() { *this = _other; }
 COblong::~COblong (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -190,8 +190,8 @@ bool     COblong::Set (const rect_t& _rect) {
 /////////////////////////////////////////////////////////////////////////////
 
 COblong& COblong::operator = (const COblong& _src) { (TBase&)*this = (const TBase&)_src; return *this; }
-COblong& COblong::operator = (COblong&& _victim) {
-	*this = (const COblong&)_victim; ((COblong&)_victim).Points().Count(0);
+COblong& COblong::operator = (COblong&& _other) {
+	*this = (const COblong&)_other; ((COblong&)_other).Points().Count(0);
 	return *this;
 }
 

@@ -107,7 +107,7 @@ namespace ex_ui { namespace web { namespace IE { namespace _impl {
 
 CJsBase::CBase (_pc_sz _p_name) { this->m_error >>__CLASS__<<__METHOD__<<__s_ok; if (_p_name) *this << _p_name; }
 CJsBase::CBase (const CJsBase& _src) : CBase() { *this = _src; }
-CJsBase::CBase (CJsBase&& _victim) : CBase() { *this = _victim; }
+CJsBase::CBase (CJsBase&& _other) : CBase() { *this = _other; }
 
 TError&  CJsBase::Error (void) const { return this->m_error; }
 
@@ -129,7 +129,7 @@ err_code CJsBase::Name (_pc_sz _p_name) {
 }
 
 CJsBase& CJsBase::operator = (const CJsBase& _src) { *this <<_src.Name(); return *this; }
-CJsBase& CJsBase::operator = (CJsBase&& _victim) { *this = (const CJsBase&)_victim; return *this; }
+CJsBase& CJsBase::operator = (CJsBase&& _other) { *this = (const CJsBase&)_other; return *this; }
 
 CJsBase& CJsBase::operator <<(_pc_sz _p_name) { this->Name(_p_name); return *this; }
 
@@ -208,14 +208,14 @@ CFunction& CFunction::operator << (const TScriptPtr _script) { this->m_script = 
 
 CParam:: CParam (void) { TBase::m_error >>__CLASS__; }
 CParam:: CParam (const CParam& _src) { *this = _src; }
-CParam:: CParam (CParam&& _victim) { *this = _victim;}
+CParam:: CParam (CParam&& _other) { *this = _other;}
 /* The question: I have asked you about 'moving' CComVariant because I care about how this class will 'live' inside ::std::deque and ::std::vector containers.
    Google AI:
    CComVariant is 100% safe to store, copy, resize, and destroy inside std::deque and std::vector because
    it obeys the C++ Rule of Three properly (CComVariant(const CComVariant&), operator=(const CComVariant&), and ~CComVariant()).
 */
 CParam&  CParam::operator = (const CParam& _src) { (TBase&)*this = (const TBase&)_src; (TVar&)*this = (const TVar&)_src;  return *this; }
-CParam&  CParam::operator = (CParam&& _victim) { *this = (const CParam&)_victim; return *this; }
+CParam&  CParam::operator = (CParam&& _other) { *this = (const CParam&)_other; return *this; }
 
 #pragma endregion
 #pragma region cls::CParams {}

@@ -44,7 +44,7 @@ using namespace _impl;
 
 CFolder:: CFolder (void) { this->m_error >>__CLASS__<<__METHOD__<<__e_not_inited; }
 CFolder:: CFolder (const CFolder& _src) : CFolder() { *this = _src; }
-CFolder:: CFolder (CFolder&& _victim) : CFolder() { *this = _victim; }
+CFolder:: CFolder (CFolder&& _other) : CFolder() { *this = _other; }
 CFolder::~CFolder (void) {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -224,7 +224,7 @@ TSubDirs& CFolder::SubDirs (void) const { return this->m_subdirs; }
 /////////////////////////////////////////////////////////////////////////////
 
 CFolder&  CFolder::operator = (const CFolder& _src) { *this << _src.Files() << _src.SubDirs() << _src.Path(); return *this; }
-CFolder&  CFolder::operator = (CFolder&& _victim) { *this = (const CFolder&)_victim; return *this; }
+CFolder&  CFolder::operator = (CFolder&& _other) { *this = (const CFolder&)_other; return *this; }
 
 CFolder&  CFolder::operator <<(_pc_sz _path) {  this->m_path = _path; return *this; }
 CFolder&  CFolder::operator <<(const TFileList& _files) {  this->m_files = _files; return *this; }
